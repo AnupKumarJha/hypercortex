@@ -1,6 +1,6 @@
 /**
  * HyperCortex Studio API client & shared pure utilities.
- * Talks exclusively to same-origin local HyperCortex Studio server (127.0.0.1:4330).
+ * Talks exclusively to same-origin HyperCortex Studio API (/api/*).
  */
 
 export async function fetchJSON(url, options = {}) {
@@ -16,7 +16,10 @@ export async function fetchJSON(url, options = {}) {
   }
   if (!res.ok) {
     const msg = (data && (data.error || data.message)) || `HTTP ${res.status} on ${url}`;
-    throw new Error(msg);
+    const err = new Error(msg);
+    err.status = res.status;
+    err.data = data;
+    throw err;
   }
   return data;
 }
@@ -29,6 +32,21 @@ export const api = {
     fetchJSON(`/api/vault/${encodeURIComponent(templateId)}/page/${encodeURIComponent(pageId)}`, {
       method: 'POST',
       body: JSON.stringify({ content }),
+    }),
+  saveVaultPage: (templateId, payload) =>
+    fetchJSON(`/api/vault/${encodeURIComponent(templateId)}/page/save`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  exportVault: (templateId) =>
+    fetchJSON(`/api/vault/${encodeURIComponent(templateId)}/export`),
+  getExportDownloadUrl: (templateId) =>
+    `/api/vault/${encodeURIComponent(templateId)}/export?download=1`,
+  getImportSamples: () => fetchJSON('/api/import/samples'),
+  compileNotionImport: (payload) =>
+    fetchJSON('/api/import/compile', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     }),
   writeFact: (templateId, payload) =>
     fetchJSON(`/api/vault/${encodeURIComponent(templateId)}/facts`, {
@@ -69,6 +87,29 @@ export const api = {
     fetchJSON(`/api/mcp-configs/${encodeURIComponent(templateId)}`),
   getCompany: () => fetchJSON('/api/company'),
 };
+
+export function downloadJsonBlob(filename, payload) {
+  const json = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function triggerDirectDownload(url, filename) {
+  const a = document.createElement('a');
+  a.href = url;
+  if (filename) a.download = filename;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
 
 export function escapeHtml(str) {
   return String(str ?? '')

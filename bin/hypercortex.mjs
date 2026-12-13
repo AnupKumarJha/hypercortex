@@ -23,6 +23,11 @@ import { fileURLToPath } from "node:url";
 import { runSleepConsolidation } from "../src/core/bitemporal.mjs";
 import { retrieveHyperCortex, simulateNaiveFlatRag } from "../src/core/engine.mjs";
 import { getGitBranch, getGitLog, initGitRepo } from "../src/core/git_store.mjs";
+import {
+  compileNotionExport,
+  readNotionInputPath,
+  writeCompiledVault,
+} from "../src/core/notion_importer.mjs";
 import { auditVaultDirectory } from "../src/core/pii_firewall.mjs";
 import { loadVault } from "../src/core/vault_loader.mjs";
 import { startStdioMcpServer } from "../src/mcp/server.mjs";
@@ -94,6 +99,7 @@ USAGE:
 COMMANDS:
   init [dir] [--template <slug>]   Initialize a Git-backed Cortex vault from a starter template
                                    Templates: ${templates}
+  import <file.md|dir> --out <dir> Compile any Notion Markdown export into a <=850-tok Git Cortex vault
   studio [--vault <dir>] [--port 4330]
                                    Launch local Notion-style HyperCortex Studio on 127.0.0.1
   mcp [--vault <dir>]              Start real JSON-RPC 2.0 MCP server over stdio (8 tools)
@@ -244,6 +250,51 @@ async function main() {
         console.log(`\nNext steps:`);
         console.log(`  hypercortex studio --vault "${targetDir}" --port 4330`);
         console.log(`  hypercortex mcp --vault "${targetDir}"`);
+      }
+      return;
+    }
+
+    case "import": {
+      const inputPath = positional[0];
+      if (!inputPath) {
+        console.error("Usage: hypercortex import <input.md|folder> --out <vault-dir> [--title <name>] [--role <role>] [--json]");
+        process.exit(1);
+      }
+      const outDir = path.resolve(flags.out || positional[1] || "./imported-cortex");
+      const loadedInput = readNotionInputPath(inputPath);
+      const compiled = compileNotionExport({
+        title: flags.title || loadedInput.title,
+        rawMarkdown: loadedInput.rawMarkdown,
+        role: flags.role || "AI-Native Operator",
+      });
+      const written = writeCompiledVault(compiled, outDir);
+      const payload = {
+        ok: true,
+        inputPath: path.resolve(inputPath),
+        sourceFilesCount: loadedInput.sourceFiles.length,
+        outDir: written.outDir,
+        filesWritten: written.filesWritten,
+        commitHash: written.commitHash,
+        shortHash: written.shortHash,
+        telemetry: compiled.telemetry,
+        piiFindingsCount: compiled.piiFindings.length,
+        conflictsDetected: compiled.conflictsDetected,
+      };
+      if (flags.json) {
+        console.log(JSON.stringify(payload, null, 2));
+      } else {
+        console.log(`Compiled Notion export into HyperCortex vault at ${written.outDir}`);
+        console.log(
+          `  Compression:  ${compiled.rawTokens} tok -> ${compiled.compiledL0Tokens} L0 tok (-${compiled.reductionPct}%) in ${compiled.compileMs}ms`
+        );
+        console.log(
+          `  Bi-Temporal:  ${compiled.activeFactsCount} active facts, ${compiled.supersededFactsCount} superseded (${compiled.conflictsDetected} conflicts auto-resolved)`
+        );
+        console.log(
+          `  Firewall:     ${compiled.guardrailsCount} guardrails synthesized · ${compiled.piiFindings.length} PII/secret item(s) flagged & redacted`
+        );
+        console.log(`  Git Commit:   ${written.shortHash || "ready"} (${written.filesWritten} files)`);
+        console.log(`\nNext step: hypercortex studio --vault "${written.outDir}" --port 4330`);
       }
       return;
     }

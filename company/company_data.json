@@ -3,20 +3,20 @@
   "tagline": "The Deterministic Context OS & Memory Firewall for AI Agents",
   "category": "Agentic Memory Infrastructure & Governance",
   "version": "0.1.0",
-  "generatedAt": "2026-12-13T19:35:00+05:30",
-  "epistemicNotice": "Current status is pre-revenue ($0 ARR) with open-source v0.1 live. Shipped engineering metrics and 2024-2026 market citations are labeled [VERIFIED PROOF]; revenue curves, ACVs, and TAM projections are labeled [TARGET / PROJECTION].",
+  "generatedAt": "2026-12-13T21:45:00+05:30",
+  "epistemicNotice": "Current status is pre-revenue ($0 ARR) with open-source v0.1 live. Shipped engineering metrics (627 tok L0, 0.47 ms p50 @ 1,000 facts, 72/72 CI tests, 0 npm deps, 194.9 kB tarball, live Notion compiler 12,323 -> 584 tok in 13.28 ms) and 2024-2026 market citations are labeled [VERIFIED PROOF]; revenue curves, ACVs, and TAM projections are labeled [TARGET / PROJECTION].",
   "northStarMetrics": [
     {
-      "label": "L0 Boot Cap",
-      "value": "<=850 tok",
+      "label": "L0 Core RAM",
+      "value": "627 tok",
       "status": "VERIFIED PROOF",
-      "detail": ">90% compression vs. 8,420-tok naive flat workspace"
+      "detail": "-90.6% to -95.3% compression vs. bloated Notion MCP dumps (<=850 hard cap)"
     },
     {
       "label": "1,000-Fact Latency",
-      "value": "~1.05ms p50",
+      "value": "0.47 ms p50",
       "status": "VERIFIED PROOF",
-      "detail": "<5ms p95 with O(1) constant L0 boot tokens & 0 contradictions"
+      "detail": "<2.6 ms p95 with O(1) constant L0 tokens, 72/72 tests & 0 contradictions"
     },
     {
       "label": "Bottom-Up TAM",
@@ -28,7 +28,7 @@
       "label": "Year-5 SOM Target",
       "value": "$100M ARR",
       "status": "TARGET / PROJECTION",
-      "detail": "2,200 Team orgs ($49/seat) + 520 Enterprise Firewall accounts ($50k-$250k ACV)"
+      "detail": "2,200 Team orgs ($29-$49/seat) + 520 Enterprise Firewall accounts ($50k-$250k ACV)"
     }
   ],
   "docs": [
@@ -160,6 +160,45 @@
         "5. 38-Second Captioned Demo Video Script",
         "6. High-Signal Quote-Tweet and Reply Playbook",
         "7. 7-Day Launch Cadence, Profile Checklist and Pre-Publish Gates"
+      ]
+    },
+    {
+      "id": "07-5m-viral-launch-and-fundraise-warroom",
+      "title": "5M Viral Launch & Seed War Room",
+      "subtitle": "Hour-by-Hour 14-Day Multi-Channel Blitz, Ready-to-Post Copy Pack & Compressed Seed Term-Sheet Sprint",
+      "tag": "War Room",
+      "filename": "07_5M_VIRAL_LAUNCH_AND_FUNDRAISE_WARROOM.md",
+      "summary": "Execution war room synthesizing 11 viral 5M-30M+ impression tech launches and open-core Seed playbooks into an hour-by-hour 14-day blitz calendar (X Article -> Show HN -> 60s Cinema Thread -> Reddit -> @NotionHQ Quote-Tweet -> Product Hunt -> Context-Choke Leaderboard -> 14-day Seed sprint), complete copy pack with zero AI tells, 10 founder reply hooks, and 5 VC/CTO outreach templates.",
+      "keyMetrics": [
+        { "label": "Notion Import Proof", "value": "-95.3%", "note": "VERIFIED PROOF: 12,323 -> 584 tok in 13.28 ms" },
+        { "label": "Automated Tests", "value": "72/72", "note": "VERIFIED PROOF: CI + MCP + CLI + Importer" },
+        { "label": "Enterprise Reply SLA", "value": "<15 min", "note": "PLAYBOOK: Convert work-email waitlist to LOIs" },
+        { "label": "Seed Sprint Window", "value": "14 Days", "note": "TARGET: $4M-$6M Seed + 3-5 Design Partner LOIs" }
+      ],
+      "sections": [
+        "1. Hour-by-Hour 14-Day 5M-Impression Blitz and Fundraise Calendar",
+        "2. Ready-to-Post Copy Pack (X Thread, 22s Cut, Show HN, Reddit, Replies, VC/CTO Outreach)"
+      ]
+    },
+    {
+      "id": "08-enterprise-security-and-roi-brief",
+      "title": "Enterprise Security & CFO ROI Brief",
+      "subtitle": "15-Second CISO Zero-Data-Retention Spec, Regulatory Mapping, Cache-Adjusted ROI & 90-Day Pilot SOW",
+      "tag": "Enterprise",
+      "filename": "08_ENTERPRISE_SECURITY_AND_ROI_BRIEF.md",
+      "summary": "Procurement-ready executive brief for CISOs, CTOs, and CFOs detailing Zero-Data-Retention by local/VPC Git physics, 0 npm dependencies (0 transitive CVEs, 194.9 kB auditable core), 0.47 ms deterministic firewall, SOC 2 / HIPAA / EU AI Act readiness, conservative cache-adjusted ROI tables for 50- and 250-engineer orgs, and a 90-day Design Partner Pilot SOW.",
+      "keyMetrics": [
+        { "label": "Supply-Chain CVEs", "value": "0 deps", "note": "VERIFIED PROOF: 194.9 kB pure Node ESM" },
+        { "label": "50-Dev Token Savings", "value": "$156k/yr", "note": "MODELED: Conservative 50% cache-adjusted" },
+        { "label": "250-Dev Total Impact", "value": "$2.76M/yr", "note": "MODELED: Tokens + stale-fact rework recovery" },
+        { "label": "Enterprise Pilot", "value": "90 Days", "note": "TARGET: >=75% bloat drop -> $75k-$150k ACV" }
+      ],
+      "sections": [
+        "1. Executive Summary: Why Security Teams Approve HyperCortex in 15 Seconds",
+        "2. Five Non-Negotiable CISO Architecture Guarantees",
+        "3. Regulatory & Compliance Readiness Matrix",
+        "4. CFO-Proof TCO & ROI Model (50 & 250 Engineers)",
+        "5. 90-Day Enterprise Design Partner Pilot SOW"
       ]
     }
   ]

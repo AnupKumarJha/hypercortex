@@ -1,12 +1,18 @@
-import { api, countWords, escapeHtml, estimateTokens, formatNum } from './js/api.js';
-import { renderMarkdown } from './js/markdown.js';
-import { renderWorkspaceView } from './js/workspace.js';
+import { api, copyToClipboard, escapeHtml, estimateTokens, formatNum } from './js/api.js';
+import {
+  cancelInlineEditor,
+  isInlineEditorOpen,
+  renderWorkspaceView,
+  requestInlineEditForPage,
+  triggerInlineEditorSave,
+} from './js/workspace.js';
 import { renderBiTemporalView } from './js/bitemporal.js';
 import { renderSimulatorView } from './js/simulator.js';
 import { renderMcpConnectView } from './js/mcp_connect.js';
 import { renderContextCiView } from './js/context_ci.js';
 import { renderCompanyView } from './js/company.js';
 import { createCommandPalette } from './js/palette.js';
+import { createExportModal, createImportModal } from './js/importer.js';
 
 /**
  * HyperCortex Studio — Main Shell & State Controller
@@ -21,10 +27,6 @@ const state = {
   activePageId: null,
   sidebarCollapsed: false,
   theme: document.documentElement.getAttribute('data-theme') || 'light',
-  editorPage: null,
-  editorOriginalTokens: 0,
-  editorSplit: false,
-  editorSaving: false,
 };
 
 // DOM References
@@ -48,21 +50,6 @@ const themeIconSun = document.getElementById('theme-icon-sun');
 const themeIconMoon = document.getElementById('theme-icon-moon');
 const toastRegion = document.getElementById('toast-region');
 
-// Editor Drawer Refs
-const editorBackdrop = document.getElementById('editor-backdrop');
-const editorDrawer = document.getElementById('editor-drawer');
-const editorIconEl = document.getElementById('editor-drawer-icon');
-const editorTitleEl = document.getElementById('editor-drawer-title');
-const editorSubtitleEl = document.getElementById('editor-drawer-subtitle');
-const editorDeltaEl = document.getElementById('editor-token-delta');
-const editorBodyEl = document.getElementById('editor-body');
-const editorTextarea = document.getElementById('editor-textarea');
-const editorPreviewPane = document.getElementById('editor-pane-preview');
-const editorPreviewContent = document.getElementById('editor-preview-content');
-const editorPreviewToggle = document.getElementById('editor-preview-toggle');
-const editorCancelBtn = document.getElementById('editor-cancel-btn');
-const editorSaveBtn = document.getElementById('editor-save-btn');
-
 /* ==========================================================================
    Toast, Theme & Sidebar Helpers
    ========================================================================== */
@@ -77,7 +64,7 @@ function showToast(message, type = 'info') {
     el.style.transform = 'translateY(4px)';
     el.style.transition = 'opacity 150ms ease, transform 150ms ease';
     setTimeout(() => el.remove(), 170);
-  }, 3600);
+  }, 3800);
 }
 
 function applyTheme(nextTheme) {
@@ -106,7 +93,7 @@ function toggleSidebar(force) {
 }
 
 /* ==========================================================================
-   Vault Loading & Selection
+   Vault Loading, Atomic Sync & Selection
    ========================================================================== */
 
 async function ensureVaultLoaded(templateId, forceRefresh = false) {
@@ -117,13 +104,35 @@ async function ensureVaultLoaded(templateId, forceRefresh = false) {
   return vault;
 }
 
+/**
+ * Atomically updates vaultCache & template telemetry from a fresh server payload
+ * (e.g. POST /api/vault/:id/page/save) and re-renders cleanly with a fresh ctx.
+ */
+function applyFreshVault(templateId, freshVault) {
+  if (!templateId || !freshVault) return;
+  const normalized = { ...freshVault, id: freshVault.id || templateId };
+  state.vaultCache[templateId] = normalized;
+
+  const tpl = state.templates.find((t) => t.id === templateId);
+  if (tpl && normalized.stats) {
+    tpl.l0Tokens = normalized.stats.l0Tokens;
+    tpl.l0WithinCap = normalized.stats.l0WithinCap;
+    tpl.activeFacts = normalized.stats.activeFacts;
+    tpl.supersededFacts = normalized.stats.supersededFacts;
+  }
+
+  if (templateId === state.activeTemplateId) {
+    renderSidebarTree();
+    updateBudgetPill();
+    renderBreadcrumbs();
+    renderActiveMode();
+  }
+}
+
 async function refreshActiveVault() {
   if (!state.activeTemplateId) return;
-  await ensureVaultLoaded(state.activeTemplateId, true);
-  renderSidebarTree();
-  updateBudgetPill();
-  renderBreadcrumbs();
-  renderActiveMode();
+  const fresh = await ensureVaultLoaded(state.activeTemplateId, true);
+  applyFreshVault(state.activeTemplateId, fresh);
 }
 
 async function selectVault(templateId, switchToWorkspace = false) {
@@ -199,6 +208,82 @@ function switchMode(mode) {
 }
 
 /* ==========================================================================
+   Modals & Daily Quick Actions
+   ========================================================================== */
+
+const importModal = createImportModal({ onToast: showToast });
+const exportModal = createExportModal({ onToast: showToast });
+
+function openImportModal() {
+  exportModal.close();
+  importModal.open();
+}
+
+function openExportModal() {
+  if (!state.activeTemplateId) return;
+  importModal.close();
+  exportModal.open(state.activeTemplateId, { triggerDownload: true });
+}
+
+function editCurrentPageAction() {
+  const vault = state.vaultCache[state.activeTemplateId];
+  if (!vault) return;
+  if (state.activeMode !== 'workspace') {
+    state.activeMode = 'workspace';
+    updateModeNav();
+    renderBreadcrumbs();
+  }
+  const allItems = [...(vault.pages || []), ...(vault.skills || [])];
+  const target = allItems.find((p) => p.id === state.activePageId) || allItems[0];
+  if (!target) return;
+  state.activePageId = target.id;
+  requestInlineEditForPage(state.activeTemplateId, target.id);
+  renderSidebarTree();
+  renderActiveMode();
+  const ta = document.getElementById('ws-inline-textarea');
+  if (ta) ta.focus();
+}
+
+async function runQuickSleepConsolidation() {
+  if (!state.activeTemplateId) return;
+  showToast('Running Sleep-Time Consolidation…', 'info');
+  try {
+    const res = await api.runSleep(state.activeTemplateId);
+    await refreshActiveVault();
+    const sha = res.shortHash || (res.commitHash && String(res.commitHash).slice(0, 7));
+    const swept = res.contradictionsSwept ?? res.conflictsSwept ?? 0;
+    const l0 = res.l0Tokens ?? state.vaultCache[state.activeTemplateId]?.stats?.l0Tokens ?? 0;
+    showToast(
+      sha
+        ? `Sleep consolidation committed (${sha}) · ${swept} conflicts swept · L0 ${formatNum(l0)} tok`
+        : `Sleep consolidation complete · ${swept} conflicts swept · L0 ${formatNum(l0)} tok`,
+      'success'
+    );
+  } catch (err) {
+    showToast(`Sleep consolidation failed: ${err.message}`, 'error');
+  }
+}
+
+async function copyQuickMcpJson() {
+  if (!state.activeTemplateId) return;
+  try {
+    const cfg = await api.getMcpConfigs(state.activeTemplateId);
+    const jsonText =
+      cfg?.clients?.claudeCode?.configJson ||
+      JSON.stringify(cfg?.clients?.claudeCode?.config || cfg, null, 2);
+    const ok = await copyToClipboard(jsonText);
+    showToast(
+      ok
+        ? `Copied MCP JSON for ${cfg.vaultName || state.activeTemplateId} (Claude Code / Cursor / Antigravity)`
+        : 'Clipboard copy failed',
+      ok ? 'success' : 'error'
+    );
+  } catch (err) {
+    showToast(`Could not load MCP JSON: ${err.message}`, 'error');
+  }
+}
+
+/* ==========================================================================
    Topbar & Sidebar Renderers
    ========================================================================== */
 
@@ -267,7 +352,7 @@ function updateBudgetPill() {
   } else {
     budgetPillEl.classList.add('state-razor');
     budgetTextEl.textContent = `L0 ${formatNum(l0Tokens)} tok`;
-    budgetDeltaEl.textContent = `0 conflicts · Git`;
+    budgetDeltaEl.textContent = `0 conflicts`;
   }
 }
 
@@ -284,24 +369,23 @@ function renderBreadcrumbs() {
     company: 'Company Blueprint',
   };
 
-  const parts = [`<button type="button" class="crumb-btn" id="crumb-root">HyperCortex</button>`];
+  const parts = [];
 
   if (state.activeMode === 'workspace' && vault) {
-    parts.push(`<span class="crumb-sep">/</span>`);
-    parts.push(`<button type="button" class="crumb-btn" id="crumb-vault">${escapeHtml(vaultName)}</button>`);
+    parts.push(`<button type="button" class="crumb-btn" id="crumb-vault">${escapeHtml(shortVaultLabel({ id: vault.id, name: vaultName }))}</button>`);
     const allItems = [...(vault.pages || []), ...(vault.skills || [])];
     const activePage = allItems.find((p) => p.id === state.activePageId);
     if (activePage) {
       parts.push(`<span class="crumb-sep">/</span>`);
-      parts.push(`<span class="crumb-current">${escapeHtml(activePage.icon || '')} ${escapeHtml(activePage.title)}</span>`);
+      parts.push(`<span class="crumb-current" title="${escapeHtml(activePage.title)}">${escapeHtml(activePage.icon || '')} ${escapeHtml(activePage.title)}</span>`);
     }
   } else if (modeLabels[state.activeMode]) {
-    parts.push(`<span class="crumb-sep">/</span>`);
     parts.push(`<span class="crumb-current">${escapeHtml(modeLabels[state.activeMode])}</span>`);
+  } else {
+    parts.push(`<span class="crumb-current">HyperCortex</span>`);
   }
 
   breadcrumbsEl.innerHTML = parts.join('');
-  breadcrumbsEl.querySelector('#crumb-root')?.addEventListener('click', () => switchMode('company'));
   breadcrumbsEl.querySelector('#crumb-vault')?.addEventListener('click', () => switchMode('workspace'));
 }
 
@@ -399,86 +483,6 @@ function renderSidebarTree() {
 }
 
 /* ==========================================================================
-   Live Markdown Editor Drawer (Auto Git Commit)
-   ========================================================================== */
-
-function updateEditorDelta() {
-  const nextTok = estimateTokens(editorTextarea.value);
-  const diff = nextTok - state.editorOriginalTokens;
-  editorDeltaEl.textContent = `${formatNum(nextTok)} tok (${diff >= 0 ? `+${diff}` : diff} tok)`;
-  if (state.editorSplit) {
-    editorPreviewContent.innerHTML = renderMarkdown(editorTextarea.value);
-  }
-}
-
-function openEditorDrawer(page) {
-  if (!page) return;
-  const rawContent = page.content || page.body || '';
-  state.editorPage = page;
-  state.editorOriginalTokens = page.tokens ?? estimateTokens(rawContent);
-  state.editorSplit = false;
-
-  editorIconEl.textContent = page.icon || '📄';
-  editorTitleEl.textContent = `Edit ${page.title}`;
-  editorSubtitleEl.textContent = `.studio-workspaces/${state.activeTemplateId}/pages/${page.id}.md → Auto Git Commit`;
-  editorTextarea.value = rawContent;
-  editorBodyEl.classList.remove('split');
-  editorPreviewPane.classList.add('hidden');
-  editorPreviewToggle.textContent = 'Split Preview';
-
-  updateEditorDelta();
-  editorBackdrop.classList.remove('hidden');
-  editorDrawer.classList.remove('hidden');
-  editorTextarea.focus();
-}
-
-function closeEditorDrawer() {
-  state.editorPage = null;
-  editorBackdrop.classList.add('hidden');
-  editorDrawer.classList.add('hidden');
-}
-
-async function saveEditorDrawer() {
-  if (!state.editorPage || state.editorSaving) return;
-  const templateId = state.activeTemplateId;
-  const pageId = state.editorPage.id;
-  const content = editorTextarea.value;
-
-  state.editorSaving = true;
-  editorSaveBtn.disabled = true;
-
-  try {
-    const res = await api.savePage(templateId, pageId, content);
-    const hash = res.shortHash || (res.commitHash && String(res.commitHash).slice(0, 7)) || null;
-    closeEditorDrawer();
-    await refreshActiveVault();
-    showToast(
-      hash
-        ? `Saved & committed to Git (${hash}) · ${formatNum(res.tokens ?? estimateTokens(content))} tok`
-        : `Saved locally · ${formatNum(res.tokens ?? estimateTokens(content))} tok`,
-      'success'
-    );
-  } catch (err) {
-    showToast(`Save failed: ${err.message}`, 'error');
-  } finally {
-    state.editorSaving = false;
-    editorSaveBtn.disabled = false;
-  }
-}
-
-editorTextarea.addEventListener('input', updateEditorDelta);
-editorCancelBtn.addEventListener('click', closeEditorDrawer);
-editorBackdrop.addEventListener('click', closeEditorDrawer);
-editorSaveBtn.addEventListener('click', saveEditorDrawer);
-editorPreviewToggle.addEventListener('click', () => {
-  state.editorSplit = !state.editorSplit;
-  editorBodyEl.classList.toggle('split', state.editorSplit);
-  editorPreviewPane.classList.toggle('hidden', !state.editorSplit);
-  editorPreviewToggle.textContent = state.editorSplit ? 'Hide Preview' : 'Split Preview';
-  if (state.editorSplit) editorPreviewContent.innerHTML = renderMarkdown(editorTextarea.value);
-});
-
-/* ==========================================================================
    Active Mode Dispatcher
    ========================================================================== */
 
@@ -489,9 +493,11 @@ function getViewContext() {
     activeTemplateId: state.activeTemplateId,
     activePageId: state.activePageId,
     onSelectPage: selectPage,
-    onOpenEditor: openEditorDrawer,
     onSwitchMode: switchMode,
+    onVaultUpdated: applyFreshVault,
     onVaultMutated: refreshActiveVault,
+    onOpenImport: openImportModal,
+    onOpenExport: openExportModal,
     onToast: showToast,
   };
 }
@@ -535,6 +541,11 @@ const palette = createCommandPalette({
   selectVault,
   switchMode,
   toggleTheme,
+  openImportModal,
+  openExportModal,
+  editCurrentPage: editCurrentPageAction,
+  runSleepConsolidation: runQuickSleepConsolidation,
+  copyMcpJson: copyQuickMcpJson,
 });
 
 document.addEventListener('keydown', (e) => {
@@ -542,8 +553,13 @@ document.addEventListener('keydown', (e) => {
 
   if (mod && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    if (palette.isOpen()) palette.close();
-    else palette.open();
+    if (palette.isOpen()) {
+      palette.close();
+    } else {
+      importModal.close();
+      exportModal.close();
+      palette.open();
+    }
     return;
   }
 
@@ -553,22 +569,31 @@ document.addEventListener('keydown', (e) => {
     return;
   }
 
-  if (mod && e.key.toLowerCase() === 's' && state.editorPage) {
+  if (mod && e.key.toLowerCase() === 's' && isInlineEditorOpen()) {
     e.preventDefault();
-    saveEditorDrawer();
+    triggerInlineEditorSave();
     return;
   }
 
-  // Global Escape closes Command Palette or Editor Drawer
   if (e.key === 'Escape') {
     if (palette.isOpen()) {
       e.preventDefault();
       palette.close();
       return;
     }
-    if (state.editorPage) {
+    if (importModal.isOpen()) {
       e.preventDefault();
-      closeEditorDrawer();
+      importModal.close();
+      return;
+    }
+    if (exportModal.isOpen()) {
+      e.preventDefault();
+      exportModal.close();
+      return;
+    }
+    if (isInlineEditorOpen()) {
+      e.preventDefault();
+      cancelInlineEditor();
     }
   }
 });
@@ -579,8 +604,10 @@ document.querySelectorAll('.mode-nav-item').forEach((btn) => {
 sidebarCollapseBtn.addEventListener('click', () => toggleSidebar(true));
 sidebarExpandBtn.addEventListener('click', () => toggleSidebar(false));
 themeToggleBtn.addEventListener('click', toggleTheme);
-document.getElementById('topbar-search-btn').addEventListener('click', () => palette.open());
-document.getElementById('sidebar-search-btn').addEventListener('click', () => palette.open());
+document.getElementById('topbar-search-btn')?.addEventListener('click', () => palette.open());
+document.getElementById('sidebar-search-btn')?.addEventListener('click', () => palette.open());
+document.getElementById('sidebar-import-btn')?.addEventListener('click', openImportModal);
+document.getElementById('sidebar-export-btn')?.addEventListener('click', openExportModal);
 budgetPillEl.addEventListener('click', () => switchMode('bitemporal'));
 
 /* ==========================================================================

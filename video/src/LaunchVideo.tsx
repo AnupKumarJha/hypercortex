@@ -1,90 +1,62 @@
 import React from "react";
-import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
-import { StudioBackdrop } from "./components/StudioFrame";
-import { CaptionBar } from "./components/CaptionBar";
-import { FONTS } from "./theme";
-import { Scene1PainHook } from "./scenes/Scene1PainHook";
-import { Scene2Reveal } from "./scenes/Scene2Reveal";
-import { Scene3BiTemporal } from "./scenes/Scene3BiTemporal";
-import { Scene4Showdown } from "./scenes/Scene4Showdown";
-import { Scene5TelemetryMCP } from "./scenes/Scene5TelemetryMCP";
-import { Scene6QuickstartLockup } from "./scenes/Scene6QuickstartLockup";
-
-function getChapterMeta(frame: number): {
-  mood: "crimson" | "cobalt" | "emerald" | "dual";
-  index: string;
-  label: string;
-  showChrome: boolean;
-} {
-  if (frame < 180) {
-    return { mood: "crimson", index: "01", label: "CONTEXT ROT", showChrome: true };
-  }
-  if (frame < 360) {
-    return { mood: "emerald", index: "02", label: "HYPERCORTEX OS", showChrome: true };
-  }
-  if (frame < 600) {
-    return { mood: "cobalt", index: "03", label: "BI-TEMPORAL GIT", showChrome: true };
-  }
-  if (frame < 825) {
-    return { mood: "dual", index: "04", label: "FIREWALL SHOWDOWN", showChrome: true };
-  }
-  if (frame < 1020) {
-    return { mood: "cobalt", index: "05", label: "TELEMETRY & MCP", showChrome: true };
-  }
-  return {
-    mood: "emerald",
-    index: "06",
-    label: "QUICKSTART",
-    showChrome: frame < 1108,
-  };
-}
+import { AbsoluteFill, Sequence } from "remotion";
+import { COLORS, FONTS } from "./theme";
+import { Beat1ScrollStopper } from "./scenes/Beat1ScrollStopper";
+import { Beat2ThesisSlam } from "./scenes/Beat2ThesisSlam";
+import { Beat3NotionMigration } from "./scenes/Beat3NotionMigration";
+import { Beat4BiTemporalGit } from "./scenes/Beat4BiTemporalGit";
+import { Beat5MemoryFirewall } from "./scenes/Beat5MemoryFirewall";
+import { Beat6OrbitalAgents } from "./scenes/Beat6OrbitalAgents";
+import { Beat7EnterpriseScale } from "./scenes/Beat7EnterpriseScale";
+import { Beat8ClosingLockup } from "./scenes/Beat8ClosingLockup";
 
 export const LaunchVideo: React.FC = () => {
-  const frame = useCurrentFrame();
-  const meta = getChapterMeta(frame);
-
   return (
-    <AbsoluteFill style={{ fontFamily: FONTS.sans }}>
-      <StudioBackdrop
-        mood={meta.mood}
-        showChrome={meta.showChrome}
-        chapterIndex={meta.index}
-        chapterLabel={meta.label}
-        totalFrames={1200}
-      />
-
-      {/* Scene 1 (0–6s · frames 0–180): The Pain Hook */}
-      <Sequence from={0} durationInFrames={180}>
-        <Scene1PainHook />
+    <AbsoluteFill
+      style={{
+        backgroundColor: COLORS.bgObsidian,
+        fontFamily: FONTS.display,
+      }}
+    >
+      {/* Beat 1 (0:00.0–0:03.5 · f0–105): Macro IDE Notion Choke + 0.35s Pitch-Black Silence Smash */}
+      <Sequence from={0} durationInFrames={105}>
+        <Beat1ScrollStopper durationInFrames={105} errorFrame={68} smashFrame={95} />
       </Sequence>
 
-      {/* Scene 2 (6–12s · frames 180–360): The Reveal */}
-      <Sequence from={180} durationInFrames={180}>
-        <Scene2Reveal />
+      {/* Beat 2 (0:03.5–0:09.0 · f105–270): Sub-Bass Drop Thesis Slam + Volumetric Logo Ignition */}
+      <Sequence from={105} durationInFrames={165}>
+        <Beat2ThesisSlam durationInFrames={165} />
       </Sequence>
 
-      {/* Scene 3 (12–20s · frames 360–600): Bi-Temporal Truth + Git */}
-      <Sequence from={360} durationInFrames={240}>
-        <Scene3BiTemporal />
+      {/* Beat 3 (0:09.0–0:17.0 · f270–510): 3D Studio 1-Click Notion Import -> 627 tok (-93.3%) in 38 ms */}
+      <Sequence from={270} durationInFrames={240}>
+        <Beat3NotionMigration durationInFrames={240} />
       </Sequence>
 
-      {/* Scene 4 (20–27.5s · frames 600–825): Choke Simulator & Firewall Showdown */}
-      <Sequence from={600} durationInFrames={225}>
-        <Scene4Showdown />
+      {/* Beat 4 (0:17.0–0:26.0 · f510–780): Bi-Temporal Git Graph (F-12 / a9f3c21 Supersedes F-01) */}
+      <Sequence from={510} durationInFrames={270}>
+        <Beat4BiTemporalGit durationInFrames={270} />
       </Sequence>
 
-      {/* Scene 5 (27.5–34s · frames 825–1020): Enterprise Telemetry & Universal MCP */}
-      <Sequence from={825} durationInFrames={195}>
-        <Scene5TelemetryMCP />
+      {/* Beat 5 (0:26.0–0:35.0 · f780–1050): Deterministic Memory Firewall Collision (-32003 · 0.47 ms · 44/44 CI) */}
+      <Sequence from={780} durationInFrames={270}>
+        <Beat5MemoryFirewall durationInFrames={270} />
       </Sequence>
 
-      {/* Scene 6 (34–40s · frames 1020–1200): Terminal Quickstart & Brand Lockup */}
-      <Sequence from={1020} durationInFrames={180}>
-        <Scene6QuickstartLockup />
+      {/* Beat 6 (0:35.0–0:44.0 · f1050–1320): 3D Orbital Multi-Agent MCP Fabric */}
+      <Sequence from={1050} durationInFrames={270}>
+        <Beat6OrbitalAgents durationInFrames={270} />
       </Sequence>
 
-      {/* Bold Bottom Autoplay Captions */}
-      <CaptionBar />
+      {/* Beat 7 (0:44.0–0:52.0 · f1320–1560): Apple "Don't Blink" Proof Slashes + Warm-Bone Inversion */}
+      <Sequence from={1320} durationInFrames={240}>
+        <Beat7EnterpriseScale durationInFrames={240} />
+      </Sequence>
+
+      {/* Beat 8 (0:52.0–1:00.0 · f1560–1800): Quiet-Close Terminal -> Museum Brand Lockup */}
+      <Sequence from={1560} durationInFrames={240}>
+        <Beat8ClosingLockup durationInFrames={240} />
+      </Sequence>
     </AbsoluteFill>
   );
 };

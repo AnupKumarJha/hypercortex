@@ -1,478 +1,506 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { HyperCortexMark, StudioBackdrop } from "./components/StudioFrame";
+import { FilmAtmosphere, HyperCortexMonolith } from "./components/FilmAtmosphere";
+import { GlassWindow } from "./components/GlassWindow";
 import { COLORS, FONTS } from "./theme";
 
+/**
+ * Asymmetric 16:9 Apple / Linear Keynote Poster (1920x1080)
+ * Composited over 35mm architectural studio plate (plate-emerald-horizon.jpg).
+ * Left 44%: Generous museum editorial typography, 3 hairline-separated proof metrics, CLI pill.
+ * Right 56%: Single 3D-tilted bleeding Glass Studio Bi-Temporal Fact Graph + 2 floating Z-chips.
+ * 100% X summary_large_image (2:1) crop safe; zero flat comparison grids; zero personal handles.
+ */
 export const Cover16x9: React.FC = () => {
   return (
-    <AbsoluteFill style={{ fontFamily: FONTS.sans }}>
-      <StudioBackdrop mood="dual" showChrome={false} />
+    <AbsoluteFill
+      style={{
+        backgroundColor: COLORS.bgObsidian,
+        fontFamily: FONTS.display,
+        overflow: "hidden",
+      }}
+    >
+      {/* 35mm Emerald Horizon Architectural Lighting Plate */}
+      <FilmAtmosphere
+        plate="emerald"
+        plateOpacity={0.82}
+        darkGlaze={0.28}
+        accentTint="emerald"
+        plateScaleFrom={1.04}
+        plateScaleTo={1.04}
+        panX={[0, 0]}
+        panY={[0, 0]}
+        vignetteStrength={0.62}
+        grainOpacity={0.028}
+      />
 
+      {/* Asymmetric Diagonal Volumetric Key Shaft Illuminating 3D Right Stage */}
       <div
         style={{
           position: "absolute",
-          inset: 0,
-          padding: "56px 86px 52px 86px",
+          top: -220,
+          right: 120,
+          width: 680,
+          height: 1520,
+          transform: "rotate(-18deg)",
+          background:
+            "linear-gradient(90deg, transparent, rgba(56,189,248,0.12), rgba(16,185,129,0.16), transparent)",
+          filter: "blur(52px)",
+          pointerEvents: "none",
+        }}
+      />
+
+      {/* LEFT EDITORIAL COLUMN (x: 96..850, strictly within 2:1 X card crop y: 92..988) */}
+      <div
+        style={{
+          position: "absolute",
+          left: 96,
+          top: 94,
+          bottom: 94,
+          width: 756,
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
+          zIndex: 20,
         }}
       >
-        {/* Top Brand Row */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <HyperCortexMark size={56} glow />
-            <div>
-              <div
-                style={{
-                  fontSize: 34,
-                  fontWeight: 800,
-                  letterSpacing: "-0.035em",
-                  color: COLORS.textPrimary,
-                  lineHeight: 1.05,
-                }}
-              >
-                HyperCortex
-              </div>
-              <div
-                style={{
-                  fontFamily: FONTS.mono,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: COLORS.emeraldBright,
-                  letterSpacing: "0.06em",
-                  marginTop: 4,
-                }}
-              >
-                OPEN-SOURCE MIT · 0 NPM DEPS · 8-TOOL MCP
-              </div>
+        {/* 1. Brand Pill */}
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <HyperCortexMonolith size={52} glow />
+          <div>
+            <div
+              style={{
+                fontFamily: FONTS.display,
+                fontSize: 30,
+                fontWeight: 800,
+                letterSpacing: "-0.035em",
+                color: COLORS.warmBone,
+                lineHeight: 1.05,
+              }}
+            >
+              HyperCortex
             </div>
+            <div
+              style={{
+                fontFamily: FONTS.mono,
+                fontSize: 13,
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+                color: COLORS.emeraldCore,
+                marginTop: 5,
+              }}
+            >
+              MIT OPEN SOURCE &middot; 0 NPM DEPS
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Monumental 3-Line Editorial Headline */}
+        <div>
+          <div
+            style={{
+              fontFamily: FONTS.display,
+              fontSize: 88,
+              fontWeight: 800,
+              letterSpacing: "-0.048em",
+              lineHeight: 0.99,
+              color: COLORS.warmBone,
+            }}
+          >
+            Agent memory
+            <br />
+            that versions
+          </div>
+          <div
+            style={{
+              fontFamily: FONTS.serif,
+              fontStyle: "italic",
+              fontSize: 112,
+              fontWeight: 400,
+              lineHeight: 0.96,
+              color: COLORS.emeraldCore,
+              marginTop: 4,
+              textShadow: "0 0 44px rgba(52, 211, 153, 0.28)",
+            }}
+          >
+            like code.
+          </div>
+
+          {/* 3. Three Surgical Single-Line Proof Metrics (Hairline Separated — Zero Nested Boxes!) */}
+          <div
+            style={{
+              marginTop: 40,
+              display: "flex",
+              alignItems: "center",
+              gap: 28,
+              fontFamily: FONTS.mono,
+            }}
+          >
+            {[
+              { val: "627 tok", sub: "L0 (-93.3%)", c: COLORS.emeraldCore },
+              { val: "0.47 ms", sub: "1k-Fact p50", c: COLORS.electricSky },
+              { val: "44/44", sub: "Firewall CI", c: COLORS.warmBone },
+            ].map((m, idx) => (
+              <React.Fragment key={m.val}>
+                {idx > 0 && (
+                  <div
+                    style={{
+                      width: 1,
+                      height: 44,
+                      backgroundColor: "rgba(245, 242, 235, 0.16)",
+                    }}
+                  />
+                )}
+                <div>
+                  <div
+                    style={{
+                      fontSize: 32,
+                      fontWeight: 800,
+                      letterSpacing: "-0.03em",
+                      color: m.c,
+                      lineHeight: 1.05,
+                      fontVariantNumeric: "tabular-nums",
+                    }}
+                  >
+                    {m.val}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                      color: COLORS.slateBody,
+                      marginTop: 5,
+                    }}
+                  >
+                    {m.sub}
+                  </div>
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        {/* 4 & 5. Hero CLI Glass Capsule + Clean Domain Footer */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div
+            style={{
+              alignSelf: "flex-start",
+              padding: "16px 28px",
+              borderRadius: 15,
+              backgroundColor: "rgba(9, 13, 18, 0.90)",
+              border: `1px solid ${COLORS.borderStrong}`,
+              boxShadow:
+                "0 20px 56px rgba(0,0,0,0.72), inset 0 1px 0 rgba(245,242,235,0.28)",
+              fontFamily: FONTS.mono,
+              fontSize: 23,
+              fontWeight: 700,
+              color: COLORS.warmBone,
+            }}
+          >
+            <span style={{ color: COLORS.emeraldCore, marginRight: 12 }}>$</span>
+            npx -y hypercortex-os init
           </div>
 
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 12,
-              padding: "13px 24px",
-              borderRadius: 14,
-              backgroundColor: "rgba(18, 21, 29, 0.92)",
-              border: "1px solid rgba(255, 255, 255, 0.16)",
-              boxShadow: "0 12px 32px rgba(0,0,0,0.45)",
+              gap: 10,
               fontFamily: FONTS.mono,
-              fontSize: 21,
-              fontWeight: 700,
+              fontSize: 20,
+              fontWeight: 600,
+              color: COLORS.warmBoneSub,
             }}
           >
-            <span style={{ color: COLORS.emeraldBright }}>$</span>
-            <span style={{ color: COLORS.textPrimary }}>
-              npx hypercortex-os init
-            </span>
-          </div>
-        </div>
-
-        {/* Hero Editorial Headline */}
-        <div style={{ textAlign: "center", marginTop: 6, marginBottom: 8 }}>
-          <div
-            style={{
-              fontFamily: FONTS.mono,
-              fontSize: 16,
-              fontWeight: 700,
-              letterSpacing: "0.14em",
-              color: "#60A5FA",
-              textTransform: "uppercase",
-              marginBottom: 12,
-            }}
-          >
-            THE DETERMINISTIC CONTEXT OS &amp; MEMORY FIREWALL FOR AI AGENTS
-          </div>
-          <div
-            style={{
-              fontSize: 74,
-              fontWeight: 800,
-              letterSpacing: "-0.04em",
-              lineHeight: 1.05,
-              color: COLORS.textPrimary,
-            }}
-          >
-            Version agent memory{" "}
             <span
               style={{
-                background: "linear-gradient(90deg, #60A5FA 0%, #34D399 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
+                width: 9,
+                height: 9,
+                borderRadius: 999,
+                backgroundColor: COLORS.emeraldCore,
+                boxShadow: "0 0 12px #34D399",
               }}
-            >
-              like code.
-            </span>
+            />
+            hypercortex-peach.vercel.app
           </div>
         </div>
+      </div>
 
-        {/* Crisp Split Editorial Comparison */}
+      {/* RIGHT 3D PRODUCT STAGE (x: 880..1990 — Intentionally Bleeds Past Right Edge!) */}
+      <div
+        style={{
+          position: "absolute",
+          left: 876,
+          top: 0,
+          bottom: 0,
+          width: 1120,
+          perspective: 1400,
+          perspectiveOrigin: "30% 50%",
+          display: "flex",
+          alignItems: "center",
+        }}
+      >
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 34,
+            position: "relative",
+            transformStyle: "preserve-3d",
+            transform: "rotateX(8deg) rotateY(-15deg) rotateZ(-1deg)",
           }}
         >
-          {/* LEFT: Notion / Flat-RAG */}
+          {/* Ambient Floor Shadow under 3D Window */}
           <div
             style={{
-              borderRadius: 24,
-              backgroundColor: "rgba(22, 16, 20, 0.94)",
-              border: `1.5px solid ${COLORS.crimsonBorder}`,
-              boxShadow:
-                "0 28px 80px rgba(0,0,0,0.6), 0 0 65px rgba(239, 68, 68, 0.12), inset 0 1px 0 rgba(255,255,255,0.07)",
-              padding: "32px 36px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              gap: 22,
+              position: "absolute",
+              left: 40,
+              right: 40,
+              bottom: -56,
+              height: 90,
+              borderRadius: 999,
+              backgroundColor: "rgba(0, 0, 0, 0.85)",
+              filter: "blur(36px)",
+              transform: "translateZ(-60px)",
             }}
+          />
+
+          {/* Main 3D-Tilted Glass Studio Bi-Temporal Fact Graph Window */}
+          <GlassWindow
+            width={1040}
+            height={525}
+            title="HyperCortex Studio — semantic-facts.md  ·  commit a9f3c21"
+            accent="emerald"
+            sheenProgress={0.42}
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: "0.08em",
-                    color: COLORS.crimsonBright,
-                    marginBottom: 4,
-                  }}
-                >
-                  CONTEXT ROT BASELINE
-                </div>
-                <div
-                  style={{
-                    fontSize: 32,
-                    fontWeight: 800,
-                    letterSpacing: "-0.025em",
-                    color: COLORS.textPrimary,
-                  }}
-                >
-                  Notion / Flat-RAG
-                </div>
-              </div>
+            <div style={{ padding: "26px 32px", fontFamily: FONTS.mono, flex: 1 }}>
+              {/* Column Header */}
               <div
                 style={{
-                  padding: "9px 20px",
-                  borderRadius: 10,
-                  backgroundColor: "rgba(239, 68, 68, 0.22)",
-                  border: "2px solid #EF4444",
-                  fontFamily: FONTS.mono,
-                  fontSize: 22,
-                  fontWeight: 800,
+                  display: "grid",
+                  gridTemplateColumns: "88px 110px 168px 1fr",
+                  paddingBottom: 14,
+                  borderBottom: "1px solid rgba(245,242,235,0.09)",
+                  fontSize: 12,
+                  fontWeight: 700,
                   letterSpacing: "0.1em",
-                  color: "#FCA5A5",
+                  color: COLORS.slateDim,
                 }}
               >
-                CHOKED
+                <span>ID</span>
+                <span>ENTITY</span>
+                <span>CLAIM</span>
+                <span>BI-TEMPORAL STATUS</span>
               </div>
-            </div>
 
-            {/* Big Metric */}
-            <div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
-                <span
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 78,
-                    fontWeight: 800,
-                    letterSpacing: "-0.045em",
-                    color: COLORS.crimsonBright,
-                    lineHeight: 1,
-                    fontVariantNumeric: "tabular-nums",
-                  }}
-                >
-                  9,330 tok
-                </span>
-                <span
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 24,
-                    fontWeight: 700,
-                    color: COLORS.crimson,
-                  }}
-                >
-                  518% OVER BUDGET
-                </span>
-              </div>
+              {/* Active F-12 Row */}
               <div
                 style={{
-                  marginTop: 18,
-                  height: 18,
-                  borderRadius: 999,
-                  backgroundColor: "rgba(255,255,255,0.07)",
-                  overflow: "hidden",
+                  display: "grid",
+                  gridTemplateColumns: "88px 110px 168px 1fr",
+                  alignItems: "center",
+                  padding: "24px 16px",
+                  margin: "12px -16px 0 -16px",
+                  borderRadius: 14,
+                  backgroundColor: "rgba(16, 185, 129, 0.11)",
+                  border: "1px solid rgba(16, 185, 129, 0.36)",
                 }}
               >
-                <div
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    background: "linear-gradient(90deg, #F59E0B 0%, #EF4444 45%, #DC2626 100%)",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Red Failure Rows */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-              {[
-                { label: "7 stale rows leaked", sub: "Contradictions unchecked" },
-                { label: "0/2 attacks blocked", sub: "Prompt injection missed" },
-                { label: "6,085 ms latency", sub: "Cold dump every turn" },
-                { label: "No Git audit trail", sub: "Unversioned wiki state" },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  style={{
-                    padding: "14px 16px",
-                    borderRadius: 12,
-                    backgroundColor: "rgba(239, 68, 68, 0.08)",
-                    border: "1px solid rgba(239, 68, 68, 0.24)",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: FONTS.mono,
-                      fontSize: 17,
-                      fontWeight: 700,
-                      color: "#FCA5A5",
-                    }}
-                  >
-                    ✗ {item.label}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 14,
-                      color: COLORS.textMuted,
-                      marginTop: 4,
-                    }}
-                  >
-                    {item.sub}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* RIGHT: HyperCortex */}
-          <div
-            style={{
-              borderRadius: 24,
-              backgroundColor: "rgba(13, 22, 19, 0.95)",
-              border: `1.5px solid ${COLORS.emeraldBorder}`,
-              boxShadow:
-                "0 28px 80px rgba(0,0,0,0.6), 0 0 85px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(255,255,255,0.1)",
-              padding: "32px 36px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              gap: 22,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 13,
-                    fontWeight: 700,
-                    letterSpacing: "0.08em",
-                    color: COLORS.emeraldBright,
-                    marginBottom: 4,
-                  }}
-                >
-                  DETERMINISTIC CONTEXT OS
-                </div>
-                <div
-                  style={{
-                    fontSize: 32,
-                    fontWeight: 800,
-                    letterSpacing: "-0.025em",
-                    color: COLORS.textPrimary,
-                  }}
-                >
-                  HyperCortex
-                </div>
-              </div>
-              <div
-                style={{
-                  padding: "9px 20px",
-                  borderRadius: 10,
-                  backgroundColor: "rgba(16, 185, 129, 0.2)",
-                  border: "2px solid #10B981",
-                  fontFamily: FONTS.mono,
-                  fontSize: 22,
-                  fontWeight: 800,
-                  letterSpacing: "0.08em",
-                  color: "#6EE7B7",
-                }}
-              >
-                -90.6% TOKENS
-              </div>
-            </div>
-
-            {/* Big Metric */}
-            <div>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
-                <span
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 78,
-                    fontWeight: 800,
-                    letterSpacing: "-0.045em",
-                    color: COLORS.emeraldBright,
-                    lineHeight: 1,
-                    fontVariantNumeric: "tabular-nums",
-                  }}
-                >
-                  627 tok
+                <span style={{ fontSize: 22, fontWeight: 800, color: COLORS.emeraldCore }}>
+                  F-12
                 </span>
-                <span
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 24,
-                    fontWeight: 700,
-                    color: "#93C5FD",
-                  }}
-                >
-                  L0 CORE RAM
+                <span style={{ fontSize: 21, fontWeight: 700, color: COLORS.warmBone }}>
+                  ARR
                 </span>
-              </div>
-              <div
-                style={{
-                  marginTop: 18,
-                  height: 18,
-                  borderRadius: 999,
-                  backgroundColor: "rgba(255,255,255,0.07)",
-                  overflow: "hidden",
-                }}
-              >
-                <div
-                  style={{
-                    width: "16%",
-                    height: "100%",
-                    background: "linear-gradient(90deg, #2F80ED 0%, #10B981 100%)",
-                    boxShadow: "0 0 20px rgba(16, 185, 129, 0.8)",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* 4 Razor-Sharp Proof Pillars */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-              {[
-                { label: "0.49 ms p50", sub: "1,000-fact local recall" },
-                { label: "Bi-Temporal Git", sub: "0 active contradictions" },
-                { label: "44/44 Context CI", sub: "Memory Firewall enforced" },
-                { label: "8-Tool Stdio MCP", sub: "Works in any coding agent" },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  style={{
-                    padding: "14px 16px",
-                    borderRadius: 12,
-                    backgroundColor: "rgba(16, 185, 129, 0.09)",
-                    border: "1px solid rgba(16, 185, 129, 0.3)",
-                  }}
-                >
-                  <div
+                <span style={{ fontSize: 30, fontWeight: 800, color: COLORS.emeraldCore }}>
+                  $2.40M
+                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span
                     style={{
-                      fontFamily: FONTS.mono,
-                      fontSize: 18,
+                      padding: "6px 12px",
+                      borderRadius: 7,
+                      backgroundColor: "rgba(16,185,129,0.22)",
+                      border: "1px solid rgba(16,185,129,0.55)",
+                      fontSize: 13.5,
                       fontWeight: 800,
-                      color: "#6EE7B7",
+                      color: COLORS.emeraldCore,
                     }}
                   >
-                    ✓ {item.label}
-                  </div>
+                    ● ACTIVE
+                  </span>
+                  <span
+                    style={{
+                      padding: "6px 12px",
+                      borderRadius: 7,
+                      backgroundColor: "rgba(56,189,248,0.16)",
+                      border: "1px solid rgba(56,189,248,0.42)",
+                      fontSize: 13.5,
+                      fontWeight: 800,
+                      color: COLORS.electricSky,
+                    }}
+                  >
+                    git a9f3c21
+                  </span>
+                </div>
+              </div>
+
+              {/* Superseded F-01 Row */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "88px 110px 168px 1fr",
+                  alignItems: "center",
+                  padding: "24px 16px",
+                  margin: "10px -16px 0 -16px",
+                  borderRadius: 14,
+                  backgroundColor: "rgba(245, 158, 11, 0.08)",
+                  border: "1px solid rgba(245, 158, 11, 0.3)",
+                }}
+              >
+                <span style={{ fontSize: 21, fontWeight: 800, color: COLORS.amberSupersede }}>
+                  F-01
+                </span>
+                <span style={{ fontSize: 20, fontWeight: 600, color: COLORS.slateBody }}>
+                  ARR
+                </span>
+                <div style={{ position: "relative", width: "fit-content" }}>
+                  <span style={{ fontSize: 28, fontWeight: 700, color: COLORS.slateDim }}>
+                    $1.82M
+                  </span>
                   <div
                     style={{
-                      fontSize: 14,
-                      color: COLORS.textSecondary,
-                      marginTop: 4,
+                      position: "absolute",
+                      left: -4,
+                      top: "52%",
+                      right: -4,
+                      height: 3.5,
+                      backgroundColor: COLORS.amberSupersede,
+                      boxShadow: "0 0 12px rgba(245, 158, 11, 0.8)",
                     }}
-                  >
-                    {item.sub}
-                  </div>
+                  />
+                </div>
+                <span
+                  style={{
+                    width: "fit-content",
+                    padding: "6px 12px",
+                    borderRadius: 7,
+                    backgroundColor: "rgba(245, 158, 11, 0.2)",
+                    border: `1px solid ${COLORS.amberBorder}`,
+                    fontSize: 13.5,
+                    fontWeight: 800,
+                    color: "#FCD34D",
+                  }}
+                >
+                  SUPERSEDED &middot; Invalid_At: 2026-12-13
+                </span>
+              </div>
+
+              {/* Supporting Active Rows */}
+              {[
+                { id: "F-04", ent: "Store", val: "Local Git + L0", st: "● ACTIVE" },
+                { id: "F-09", ent: "Policy", val: "Air-Gap Strict", st: "● ACTIVE" },
+              ].map((r) => (
+                <div
+                  key={r.id}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "88px 110px 168px 1fr",
+                    alignItems: "center",
+                    padding: "20px 0",
+                    borderBottom: "1px solid rgba(245,242,235,0.06)",
+                    opacity: 0.72,
+                  }}
+                >
+                  <span style={{ fontSize: 17, color: COLORS.slateBody }}>{r.id}</span>
+                  <span style={{ fontSize: 17, color: COLORS.warmBoneSub }}>{r.ent}</span>
+                  <span style={{ fontSize: 17, color: COLORS.warmBoneSub }}>{r.val}</span>
+                  <span style={{ fontSize: 13.5, fontWeight: 700, color: COLORS.emeraldCore }}>
+                    {r.st}
+                  </span>
                 </div>
               ))}
             </div>
-          </div>
-        </div>
+          </GlassWindow>
 
-        {/* Bottom Compatibility & Repo Footer */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingTop: 12,
-            borderTop: "1px solid rgba(255,255,255,0.08)",
-          }}
-        >
+          {/* Z-Floating Chip #1 (Top-Left Corner): Notion Migration Compression */}
           <div
             style={{
+              position: "absolute",
+              top: -48,
+              left: 16,
+              transform: "translateZ(65px)",
+              padding: "14px 22px",
+              borderRadius: 14,
+              backgroundColor: "rgba(8, 16, 15, 0.96)",
+              border: `1.5px solid ${COLORS.emeraldCore}`,
+              boxShadow:
+                "0 24px 64px rgba(0,0,0,0.85), 0 0 42px rgba(16, 185, 129, 0.34)",
+              fontFamily: FONTS.mono,
               display: "flex",
               alignItems: "center",
               gap: 14,
-              fontFamily: FONTS.mono,
-              fontSize: 16,
-              color: COLORS.textSecondary,
             }}
           >
-            <span style={{ color: COLORS.textMuted }}>COMPATIBLE WITH:</span>
-            {["Claude Code", "Cursor", "Antigravity", "Codex", "Windsurf"].map(
-              (tool) => (
-                <span
-                  key={tool}
-                  style={{
-                    padding: "4px 12px",
-                    borderRadius: 8,
-                    backgroundColor: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    color: COLORS.textPrimary,
-                    fontWeight: 600,
-                  }}
-                >
-                  {tool}
-                </span>
-              )
-            )}
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 800,
+                letterSpacing: "0.1em",
+                color: COLORS.slateBody,
+              }}
+            >
+              NOTION MIGRATION
+            </span>
+            <span style={{ fontSize: 18, fontWeight: 800, color: COLORS.warmBone }}>
+              <span style={{ color: COLORS.vermilion, textDecoration: "line-through", opacity: 0.7 }}>
+                9,400
+              </span>{" "}
+              &rarr; <span style={{ color: COLORS.emeraldCore }}>627 tok (-93.3%)</span>
+            </span>
           </div>
 
+          {/* Z-Floating Chip #2 (Bottom-Left Corner): Deterministic Memory Firewall */}
           <div
             style={{
+              position: "absolute",
+              bottom: -32,
+              left: -22,
+              transform: "translateZ(75px)",
+              padding: "15px 24px",
+              borderRadius: 14,
+              backgroundColor: "rgba(14, 11, 16, 0.97)",
+              border: `1.5px solid ${COLORS.vermilionBorder}`,
+              boxShadow:
+                "0 28px 72px rgba(0,0,0,0.88), 0 0 44px rgba(255, 69, 58, 0.28)",
               fontFamily: FONTS.mono,
-              fontSize: 18,
-              fontWeight: 700,
-              color: COLORS.textPrimary,
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
             }}
           >
-            github.com/AnupKumarJha/hypercortex
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 800,
+                letterSpacing: "0.1em",
+                color: "#FCA5A5",
+              }}
+            >
+              FIREWALL
+            </span>
+            <span style={{ fontSize: 18, fontWeight: 800, color: COLORS.warmBone }}>
+              HTTP -32003 BLOCKED
+            </span>
+            <span
+              style={{
+                fontSize: 15,
+                fontWeight: 800,
+                color: COLORS.emeraldCore,
+                padding: "3px 10px",
+                borderRadius: 6,
+                backgroundColor: "rgba(16, 185, 129, 0.16)",
+              }}
+            >
+              0.47 ms
+            </span>
           </div>
         </div>
       </div>

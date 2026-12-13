@@ -18,33 +18,36 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/npm%20deps-0-brightgreen.svg" alt="0 npm dependencies" /></a>
-  <a href="tests/adversarial_ci.test.mjs"><img src="https://img.shields.io/badge/Tests-60%2F60%20Passing-10B981.svg" alt="60/60 Tests Passing" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/npm%20deps-0%20(195%20kB)-brightgreen.svg" alt="0 npm dependencies, 195 kB tarball" /></a>
+  <a href="tests/adversarial_ci.test.mjs"><img src="https://img.shields.io/badge/Tests-72%2F72%20Passing-10B981.svg" alt="72/72 Tests Passing" /></a>
   <a href="templates/saas-founder"><img src="https://img.shields.io/badge/L0%20Core%20RAM-627%20tokens-2563EB.svg" alt="627-token L0 Core RAM" /></a>
-  <a href="tests/adversarial_ci.test.mjs"><img src="https://img.shields.io/badge/1%2C000--Fact%20p50-0.49%20ms-0F766E.svg" alt="0.49ms p50 latency" /></a>
+  <a href="tests/adversarial_ci.test.mjs"><img src="https://img.shields.io/badge/1%2C000--Fact%20p50-0.47%20ms-0F766E.svg" alt="0.47ms p50 latency" /></a>
   <a href="src/mcp/server.mjs"><img src="https://img.shields.io/badge/MCP-8%20Tools%20(HTTP%20%2B%20Stdio)-7C3AED.svg" alt="8 MCP Tools" /></a>
 </p>
 
 <p align="center">
   <a href="https://hypercortex-peach.vercel.app"><strong>Live Site</strong></a> ·
+  <a href="https://hypercortex-peach.vercel.app/#importer"><strong>1-Click Notion Importer</strong></a> ·
   <a href="https://hypercortex-peach.vercel.app/studio"><strong>Interactive 6-Mode Studio</strong></a> ·
+  <a href="https://hypercortex-peach.vercel.app/#waitlist"><strong>Free Cloud &amp; Enterprise Waitlist</strong></a> ·
   <a href="https://hypercortex-peach.vercel.app/api/mcp"><strong>Free Remote HTTP MCP</strong></a> ·
-  <a href="https://hypercortex-peach.vercel.app/llms.txt"><strong><code>/llms.txt</code></strong></a> ·
-  <a href="https://hypercortex-peach.vercel.app/.well-known/mcp.json"><strong><code>/.well-known/mcp.json</code></strong></a>
+  <a href="https://hypercortex-peach.vercel.app/llms.txt"><strong><code>/llms.txt</code></strong></a>
 </p>
 
 ---
 
-Cloud wikis like Notion were built for humans. When coding and executive agents read raw wiki dumps over MCP, they burn **8,400–12,000+ tokens before Turn 1**, mix superseded legacy facts with current reality, miss multi-hop guardrails, and expose zero Git diff or rollback trail.
+Cloud wikis like Notion were built for humans. When coding and executive agents read raw wiki dumps over MCP, they burn **8,400–12,300+ tokens before Turn 1**, mix superseded legacy facts with current reality, miss multi-hop guardrails, and expose zero Git diff or rollback trail.
 
-**HyperCortex** is a zero-dependency, local-first Cognitive OS that boots any model (**Claude Code, Cursor, Antigravity, Codex, Windsurf, ChatGPT**) in **627 tokens**, resolves contradictions deterministically via bi-temporal superseding (`Status: SUPERSEDED`, `Invalid_At`, `Superseded_By`), runs **1,000-fact hybrid retrieval in `0.49 ms` p50**, ships a real **8-tool stdio MCP server**, and includes a 6-mode **local Notion-style Studio UI**.
+**HyperCortex** is a zero-dependency (`195 kB` tarball), local-first Cognitive OS that boots any model (**Claude Code, Cursor, Antigravity, Codex, Windsurf, ChatGPT**) in **627 tokens**, compiles bloated Notion exports in **13 ms** (`12,323 -> 584` tok, `-95.3%`, conflicts auto-superseded), runs **1,000-fact hybrid retrieval in `0.47 ms` p50**, ships a real **8-tool stdio + HTTP MCP server**, and includes a 6-mode **local Notion-style Studio UI** with inline Git commits.
 
 <p align="center">
-  <img src="media/hypercortex-preview.gif" alt="HyperCortex 40-second Launch Demo Preview" width="800" />
+  <img src="media/hypercortex-preview.gif" alt="HyperCortex Launch Demo Preview" width="800" />
 </p>
 
 <p align="center">
-  <strong><a href="media/hypercortex-launch-web.mp4">Watch the full 40-second 1080p HD Launch Film (MP4 with sound)</a></strong>
+  <strong><a href="media/hypercortex-launch-web.mp4">Watch 60s 1080p Cinema Launch Film (MP4)</a></strong> ·
+  <strong><a href="media/hypercortex-teaser-x.mp4">Watch 22s Rapid X Cut (MP4)</a></strong> ·
+  <strong><a href="https://hypercortex-peach.vercel.app/#waitlist">Join Free Cloud &amp; Enterprise VPC Waitlist</a></strong>
 </p>
 
 ---
@@ -67,10 +70,19 @@ npx -y hypercortex-os studio --vault ./my-cortex --port 4330
 # 3. Connect Claude Code, Cursor, Antigravity, Codex, or Windsurf over stdio MCP
 npx -y hypercortex-os mcp --vault ./my-cortex
 
-# 4. Run the 44-test Adversarial Context CI & 1,000-Fact Scale Suite + Sleep Consolidation
+# 4. Import any existing Notion Markdown export into a compiled 627-token Git vault in ~13 ms
+npx -y hypercortex-os import ./notion-export.md --out ./my-compiled-vault
+# Or test live in your browser with zero install: https://hypercortex-peach.vercel.app/#importer
+
+# 5. Run the 72-test Suite (44 Adversarial Context CI + 13 MCP + 7 CLI + 8 Importer/Waitlist) + Sleep Consolidation
 npx -y hypercortex-os test --vault ./my-cortex
 npx -y hypercortex-os sleep --vault ./my-cortex
 ```
+
+### 1-Click Notion-to-HyperCortex Compiler & Free Cloud Waitlist
+
+- **Live Browser Compiler (`POST /api/import/compile`):** Paste any messy Notion page (or click one of 3 built-in samples) at [`https://hypercortex-peach.vercel.app/#importer`](https://hypercortex-peach.vercel.app/#importer) to watch a `12,323`-token startup wiki compile to **`584` L0 tokens (`-95.3%`)** in **`13.28 ms`** with `7` contradictions auto-superseded and `0` vendor lock-in.
+- **Free Cloud Sandbox & Enterprise VPC Waitlist:** Reserve priority access for branch-based Team Memory PRs, 2-way Notion/Linear/Slack sync, or air-gapped Enterprise Memory Firewalls at [`https://hypercortex-peach.vercel.app/#waitlist`](https://hypercortex-peach.vercel.app/#waitlist).
 
 ### Free Public Remote HTTP MCP (Zero Install, Zero API Key)
 
@@ -90,18 +102,19 @@ curl -sS -X POST "https://hypercortex-peach.vercel.app/api/mcp?vault=saas-founde
 
 ## HyperCortex vs. Notion MCP vs. Obsidian MCP vs. Mem0 / Graphiti
 
-Measured directly against HyperCortex `v0.1.0` (`60/60` E2E & CI tests, `1,000`-fact synthetic corpus) and documented public issues in `makenotion/notion-mcp-server` (`#145`, `#225`, `#267`, `#344`, `HN #50658093`).
+Measured directly against HyperCortex `v0.1.0` (`72/72` E2E & CI tests, `1,000`-fact synthetic corpus, `195 kB` zero-dep package) and documented public issues in `makenotion/notion-mcp-server` (`#145`, `#225`, `#267`, `#344`, `HN #50658093`).
 
 | Capability | **HyperCortex v0.1** | Notion + Notion MCP | Obsidian + MCP | Mem0 / Graphiti |
 | :--- | :---: | :---: | :---: | :---: |
-| **Cold-Boot Token Footprint** | **`627` tok** (`<=850` hard cap) | `8,400–12,000+` tok (`#145`, `#344`) | Manual / unbounded | Unpinned top-K chunks |
+| **Cold-Boot Token Footprint** | **`627` tok** (`<=850` hard cap) | `8,400–12,300+` tok (`#145`, `#344`) | Manual / unbounded | Unpinned top-K chunks |
+| **1-Click Notion Compilation** | **`12,323 -> 584` tok in `13 ms` (`-95.3%`)** | N/A (raw dump) | Manual markdown copy | Chunked vector ingest |
 | **Bi-Temporal Superseding** | **Native GFM (`Valid_From`/`Invalid_At`/`Superseded_By`)** | None (stale notes collide) | None | Graphiti DB / none in Mem0 |
-| **1,000-Fact Retrieval Latency** | **`0.49 ms` p50 / `<2.6 ms` p95** | Cloud API + OAuth (`#225`) | Local scan | External DB / vector calls |
+| **1,000-Fact Retrieval Latency** | **`0.47 ms` p50 / `<1.2 ms` p95** | Cloud API + OAuth (`#225`) | Local scan | External DB / vector calls |
 | **Git Versioning, Diff & Blame** | **Native atomic Git commits per edit** | Proprietary cloud history | Plugin-dependent | Opaque DB rows |
 | **Prompt Injection & Air-Gap Firewall** | **Deterministic pre-flight + `44/44` Context CI** | Missing write policy (`#267`) | None | None built-in |
 | **Sleep-Time Compaction** | **1-command Letta-style consolidation** | Manual cleanup | Manual | Background LLM calls |
-| **Interactive Visual Studio UI** | **6-mode Notion-style Studio + Choke Simulator** | Full collaborative wiki | Markdown graph app | Cloud dashboards |
-| **Runtime Dependencies & Storage** | **`0` npm deps · Plain Markdown + Git** | SaaS cloud lock-in | Electron + plugins | Python + Neo4j / Qdrant |
+| **Interactive Visual Studio UI** | **6-mode Notion-style Studio + Live Git Editor** | Full collaborative wiki | Markdown graph app | Cloud dashboards |
+| **Runtime Dependencies & Storage** | **`0` npm deps (`195 kB`) · Plain Markdown + Git** | SaaS cloud lock-in | Electron + plugins | Python + Neo4j / Qdrant |
 | **License & Cost** | **MIT · `$0` local-first forever** | Paid tiers + AI credit caps | Commercial sync | Cloud usage pricing |
 
 > **Where Notion still wins:** Collaborative human wikis, rich non-technical company handbooks, multi-user WYSIWYG embeds, and cross-functional project docs for large non-engineering teams. Keep Notion for human collaboration; run **HyperCortex** as the deterministic, Git-versioned memory OS and firewall underneath your AI agents.
@@ -222,17 +235,19 @@ Read the full open-core strategy, category thesis, product roadmap, and X/Show H
 3. [`company/03_GO_TO_MARKET_PLAYBOOK.md`](company/03_GO_TO_MARKET_PLAYBOOK.md) — Show HN launch engine, Context-Choke Leaderboard & Enterprise Design Partner playbook
 4. [`company/04_INVESTOR_MEMO_AND_DECK.md`](company/04_INVESTOR_MEMO_AND_DECK.md) — Seed / Series A investment memo grounded in shipped `v0.1` proof
 5. [`company/05_PRODUCT_SPEC_V1_TO_V3.md`](company/05_PRODUCT_SPEC_V1_TO_V3.md) — Technical spec & SLO matrix across `v0.1` (Local OSS) -> `v0.5` (Team Cloud) -> `v1.0` (Enterprise Firewall)
-6. [`company/06_X_LAUNCH_AND_NOTION_COMPARISON.md`](company/06_X_LAUNCH_AND_NOTION_COMPARISON.md) — X launch plan, 14-point Notion head-to-head comparison & 38s demo script
+6. [`company/06_X_LAUNCH_AND_NOTION_COMPARISON.md`](company/06_X_LAUNCH_AND_NOTION_COMPARISON.md) — X launch plan, 14-point Notion head-to-head comparison & demo script
+7. [`company/07_5M_VIRAL_LAUNCH_AND_FUNDRAISE_WARROOM.md`](company/07_5M_VIRAL_LAUNCH_AND_FUNDRAISE_WARROOM.md) — Hour-by-hour 14-day 5M-impression blitz calendar, Show HN/X/Reddit copy pack & Seed sprint
+8. [`company/08_ENTERPRISE_SECURITY_AND_ROI_BRIEF.md`](company/08_ENTERPRISE_SECURITY_AND_ROI_BRIEF.md) — 15-second CISO Zero-Data-Retention spec, compliance matrix, CFO ROI model & 90-day Pilot SOW
 
 ---
 
 ## Verification & Zero-PII CI Gate
 
 ```bash
-# Run all 60 automated tests (9 MCP E2E + 44 Adversarial/Scale CI + 7 CLI E2E)
+# Run all 72 automated tests (13 MCP E2E + 44 Adversarial/Scale CI + 7 CLI E2E + 8 Importer/Waitlist)
 npm test
 
-# Run the Zero-PII & Secret Firewall Gate (enforced on every PR in .github/workflows/context-ci.yml)
+# Run the Zero-PII & Secret Firewall Gate (enforced on every PR in .github/workflows/ci.yml)
 node scripts/public_pii_gate.mjs
 ```
 

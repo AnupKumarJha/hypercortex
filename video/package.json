@@ -1,11 +1,12 @@
 {
   "name": "hypercortex-video",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Remotion launch film and cover graphics for HyperCortex",
+  "description": "Cinema 60s launch film, 22s X teaser, and 3D keynote poster for HyperCortex",
   "scripts": {
     "studio": "remotion studio",
-    "render:video": "remotion render src/index.ts LaunchVideo tmp/launch-silent.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p",
+    "render:video": "remotion render src/index.ts LaunchVideo tmp/launch-v2-silent.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p",
+    "render:teaser": "remotion render src/index.ts TeaserX22s tmp/teaser-x-silent.mp4 --codec=h264 --crf=17 --pixel-format=yuv420p",
     "render:cover": "remotion still src/index.ts Cover16x9 ../media/hypercortex-cover-16x9.png",
     "typecheck": "tsc --noEmit"
   },

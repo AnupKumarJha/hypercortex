@@ -23,7 +23,7 @@
     <!-- Left Collapsible Sidebar (268px) -->
     <aside id="sidebar" class="sidebar" aria-label="HyperCortex navigation">
       <div class="sidebar-header">
-        <div class="workspace-identity">
+        <a href="/" class="workspace-identity workspace-home-link" title="Back to HyperCortex Launch Site">
           <div class="workspace-mark" aria-hidden="true">H</div>
           <div class="workspace-meta">
             <div class="workspace-title">HyperCortex</div>
@@ -32,12 +32,28 @@
               <span>v0.1 · Local Git + MCP</span>
             </div>
           </div>
-        </div>
+        </a>
         <button id="sidebar-collapse-btn" class="icon-btn" type="button" title="Collapse sidebar (⌘\)" aria-label="Collapse sidebar">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="2.5" width="12" height="11" rx="2" />
             <line x1="6" y1="2.5" x2="6" y2="13.5" />
           </svg>
+        </button>
+      </div>
+
+      <!-- 1-Click Daily Workspace Actions: Import from Notion + Export Vault -->
+      <div class="sidebar-action-strip">
+        <button id="sidebar-import-btn" class="sidebar-cta-primary" type="button" title="Compile a Notion Markdown export into <=850 tok L0 Core RAM in <20 ms">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 10.5v-8M4.8 5.8L8 2.5l3.2 3.3M2.5 13h11" />
+          </svg>
+          <span>Import from Notion</span>
+        </button>
+        <button id="sidebar-export-btn" class="sidebar-cta-secondary" type="button" title="Download active vault .json bundle + 3-second local install script">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 2.5v8M4.8 7.5L8 10.8l3.2-3.3M2.5 13h11" />
+          </svg>
+          <span>Export Vault</span>
         </button>
       </div>
 
@@ -117,7 +133,7 @@
             <circle cx="7" cy="7" r="4.5" />
             <line x1="10.5" y1="10.5" x2="14" y2="14" />
           </svg>
-          <span>Quick Find</span>
+          <span>Search or jump…</span>
           <kbd class="kbd-chip">⌘K</kbd>
         </button>
       </div>
@@ -154,14 +170,21 @@
             <span id="budget-pill-delta" class="budget-pill-delta tabular">0 conflicts</span>
           </button>
 
-          <!-- Command Palette Trigger -->
-          <button id="topbar-search-btn" class="topbar-action-btn" type="button" title="Quick search across pages, vaults, MCP tools & modes (⌘K)">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Notion / Linear Search Pill (⌘K) -->
+          <button id="topbar-search-btn" class="topbar-search-pill" type="button" title="Quick search across pages, modes & actions (⌘K / Ctrl+K)">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="7" cy="7" r="4.5" />
               <line x1="10.5" y1="10.5" x2="14" y2="14" />
             </svg>
+            <span class="search-pill-label">Search or jump…</span>
             <kbd class="kbd-chip">⌘K</kbd>
           </button>
+
+          <!-- Seamless Launch Site & Cloud Waitlist Bridge -->
+          <div class="topbar-ecosystem-bridge" role="navigation" aria-label="HyperCortex ecosystem links">
+            <a href="/" class="topbar-bridge-link" title="Back to HyperCortex Launch Site">Launch Site</a>
+            <a href="/#waitlist" class="topbar-waitlist-pill" title="Join HyperCortex Free Cloud & Enterprise Waitlist">Join Waitlist</a>
+          </div>
 
           <!-- Light / Dark Theme Toggle -->
           <button id="theme-toggle-btn" class="icon-btn" type="button" title="Toggle Warm Paper / Obsidian Dark theme" aria-label="Toggle color theme">
@@ -186,40 +209,35 @@
     </div>
   </div>
 
-  <!-- Live Markdown Editor Drawer (Auto Git Commit) -->
-  <div id="editor-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
-  <section id="editor-drawer" class="editor-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="editor-drawer-title">
-    <header class="editor-drawer-header">
-      <div class="editor-header-left">
-        <span id="editor-drawer-icon" class="editor-page-icon"></span>
+  <!-- 1-Click "Import from Notion" Modal -->
+  <div id="import-modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <section id="import-modal-dialog" class="studio-modal studio-modal-lg" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <header class="studio-modal-header">
         <div>
-          <h2 id="editor-drawer-title" class="editor-title">Edit Page</h2>
-          <div id="editor-drawer-subtitle" class="editor-subtitle">Saves to local working vault &amp; auto-commits to Git</div>
+          <h2 id="import-modal-title" class="studio-modal-title">Import from Notion → HyperCortex</h2>
+          <p class="studio-modal-subtitle">Compile bloated Notion Markdown exports into &le;850 tok L0 Core RAM + Bi-Temporal Facts in &lt;20 ms.</p>
         </div>
-      </div>
-      <div class="editor-header-right">
-        <div id="editor-token-delta" class="editor-token-delta tabular">0 tok</div>
-        <button id="editor-preview-toggle" class="btn btn-ghost btn-sm" type="button">Split Preview</button>
-        <button id="editor-cancel-btn" class="btn btn-ghost btn-sm" type="button">Cancel</button>
-        <button id="editor-save-btn" class="btn btn-primary btn-sm" type="button">
-          <span>Save &amp; Commit</span>
-          <kbd class="kbd-chip kbd-on-primary">⌘S</kbd>
-        </button>
-      </div>
-    </header>
-    <div id="editor-body" class="editor-body">
-      <div class="editor-pane-source">
-        <label for="editor-textarea" class="sr-only">Page Markdown content</label>
-        <textarea id="editor-textarea" class="editor-textarea" spellcheck="false" placeholder="Write Markdown..."></textarea>
-      </div>
-      <div id="editor-pane-preview" class="editor-pane-preview hidden">
-        <div class="editor-preview-label">Live Notion Preview</div>
-        <div id="editor-preview-content" class="notion-prose"></div>
-      </div>
-    </div>
-  </section>
+        <button id="import-modal-close" class="icon-btn" type="button" title="Close modal (Esc)" aria-label="Close Import from Notion modal">✕</button>
+      </header>
+      <div id="import-modal-body" class="studio-modal-body"></div>
+    </section>
+  </div>
 
-  <!-- Command Palette (⌘K) — Instant Zero-Animation Overlay -->
+  <!-- 1-Click "Export Vault" Modal -->
+  <div id="export-modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <section id="export-modal-dialog" class="studio-modal studio-modal-md" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <header class="studio-modal-header">
+        <div>
+          <h2 id="export-modal-title" class="studio-modal-title">Export Vault Bundle</h2>
+          <p class="studio-modal-subtitle">Take your Git-versioned Context OS local in 3 seconds — zero dependencies, air-gap paths excluded.</p>
+        </div>
+        <button id="export-modal-close" class="icon-btn" type="button" title="Close modal (Esc)" aria-label="Close Export Vault modal">✕</button>
+      </header>
+      <div id="export-modal-body" class="studio-modal-body"></div>
+    </section>
+  </div>
+
+  <!-- Command Palette (⌘K / Ctrl+K) — Instant Zero-Animation Overlay -->
   <div id="palette-backdrop" class="palette-backdrop hidden" aria-hidden="true">
     <div id="palette-dialog" class="palette-dialog" role="dialog" aria-modal="true" aria-label="Quick search command palette">
       <div class="palette-input-row">
@@ -227,13 +245,13 @@
           <circle cx="7" cy="7" r="4.5" />
           <line x1="10.5" y1="10.5" x2="14" y2="14" />
         </svg>
-        <input id="palette-input" class="palette-input" type="text" autocomplete="off" placeholder="Search pages, vaults, MCP tools, CI, or company docs…" aria-label="Search HyperCortex" />
+        <input id="palette-input" class="palette-input" type="text" autocomplete="off" placeholder="Search pages, modes, Import Notion, Sleep, Export, Copy MCP…" aria-label="Search HyperCortex" />
         <kbd class="kbd-chip">ESC</kbd>
       </div>
       <div id="palette-results" class="palette-results" role="listbox"></div>
       <div class="palette-footer">
         <span><kbd class="kbd-chip">↑↓</kbd> Navigate</span>
-        <span><kbd class="kbd-chip">↵</kbd> Open</span>
+        <span><kbd class="kbd-chip">↵</kbd> Run / Open</span>
         <span><kbd class="kbd-chip">ESC</kbd> Close</span>
       </div>
     </div>

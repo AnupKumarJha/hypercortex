@@ -40,7 +40,9 @@ import {
   hasGitBinary,
   initGitRepo,
 } from "../core/git_store.mjs";
-import { auditVaultDirectory, scanTextForSecrets } from "../core/pii_firewall.mjs";
+import { auditVaultDirectory, isAirGapPath, scanTextForSecrets } from "../core/pii_firewall.mjs";
+import { compileNotionExport, listImportSamples } from "../core/notion_importer.mjs";
+import { getWaitlistStats, registerWaitlistSignup } from "../core/waitlist_store.mjs";
 import { loadVault, savePageMarkdown } from "../core/vault_loader.mjs";
 import { MCP_TOOLS, handleMcpRequest } from "../mcp/server.mjs";
 import { runAdversarialCiSuite } from "../../tests/adversarial_ci.test.mjs";
@@ -321,6 +323,98 @@ function buildMcpClientConfigs(templateId, vaultDir) {
   };
 }
 
+function buildVaultExportBundle(templateId, workDir) {
+  const vault = loadVault(workDir);
+  const excludedPaths = Array.isArray(vault.config?.airGapExcludedPaths)
+    ? vault.config.airGapExcludedPaths
+    : [];
+  const files = {};
+
+  const walk = (dir) => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (ent.name === ".git" || ent.name === "node_modules" || ent.name === ".cortex-mem-git.json") {
+        continue;
+      }
+      const full = path.join(dir, ent.name);
+      const rel = path.relative(workDir, full).replaceAll("\\", "/");
+      if (isAirGapPath(rel, excludedPaths)) continue;
+      if (ent.isDirectory()) {
+        walk(full);
+      } else if (ent.isFile() && /\.(md|json|txt)$/i.test(ent.name)) {
+        files[rel] = fs.readFileSync(full, "utf8");
+      }
+    }
+  };
+  walk(workDir);
+
+  const installScript = [
+    `# Run this vault locally with zero dependencies (MIT Open Source)`,
+    `npx -y hypercortex-os init ./${templateId}-cortex --template ${templateId}`,
+    `npx -y hypercortex-os studio --vault ./${templateId}-cortex --port 4330`,
+    `# Or connect Claude Code / Cursor / Antigravity via stdio MCP:`,
+    `npx -y hypercortex-os mcp --vault ./${templateId}-cortex`,
+  ].join("\n");
+
+  return {
+    ok: true,
+    vaultId: templateId,
+    name: vault.config.name,
+    persona: vault.config.persona,
+    role: vault.config.role,
+    exportedAt: new Date().toISOString(),
+    fileCount: Object.keys(files).length,
+    stats: vault.stats,
+    files,
+    installScript,
+  };
+}
+
+function resolveSafeEditableVaultFile(workDir, rawRelFile, excludedPaths = []) {
+  if (typeof rawRelFile !== "string" || !rawRelFile.trim() || rawRelFile.length > 200) {
+    const err = new Error('Field "file" must be a non-empty relative path inside the vault.');
+    err.statusCode = 400;
+    throw err;
+  }
+  const normalized = rawRelFile.replaceAll("\\", "/").replace(/^\.\//, "").trim();
+  if (
+    normalized.startsWith("/") ||
+    normalized.includes("..") ||
+    normalized.startsWith(".git") ||
+    normalized.includes("/.git") ||
+    normalized.includes("\0")
+  ) {
+    const err = new Error(`Unsafe vault file path rejected: "${rawRelFile}"`);
+    err.statusCode = 400;
+    throw err;
+  }
+  if (isAirGapPath(normalized, excludedPaths)) {
+    const err = new Error(`Blocked by Air-Gap Firewall: "${normalized}" cannot be written.`);
+    err.statusCode = 403;
+    throw err;
+  }
+  const allowedTarget =
+    /^pages\/[a-zA-Z0-9._-]+\.md$/.test(normalized) ||
+    /^skills\/[a-zA-Z0-9._-]+\.md$/.test(normalized) ||
+    normalized === "cortex.config.json" ||
+    normalized === "guardrails.json";
+  if (!allowedTarget) {
+    const err = new Error(
+      `Editable vault path must target pages/*.md, skills/*.md, cortex.config.json, or guardrails.json (got "${normalized}").`
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const absWork = path.resolve(workDir);
+  const absTarget = path.resolve(absWork, normalized);
+  if (!absTarget.startsWith(absWork + path.sep)) {
+    const err = new Error("Path traversal blocked.");
+    err.statusCode = 403;
+    throw err;
+  }
+  return { relPath: normalized, fullPath: absTarget };
+}
+
 function loadCompanyPackage() {
   const dataPath = path.join(COMPANY_DIR, "company_data.json");
   if (!fs.existsSync(dataPath)) {
@@ -491,6 +585,57 @@ async function handleApi(req, res, urlObj, { customVault = null, port = DEFAULT_
     return;
   }
 
+  // 1b. Notion-to-HyperCortex Live Importer (GET /api/import/samples & POST /api/import/compile)
+  if (req.method === "GET" && pathname === "/api/import/samples") {
+    const samples = listImportSamples();
+    sendJson(res, 200, {
+      ok: true,
+      count: samples.length,
+      samples,
+    });
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/api/import/compile") {
+    const body = await readJsonBody(req, 1 * 1024 * 1024);
+    let rawMarkdown = typeof body.rawMarkdown === "string" ? body.rawMarkdown : "";
+    let title = typeof body.title === "string" ? body.title : "";
+    let role = typeof body.role === "string" ? body.role : "";
+
+    if (!rawMarkdown.trim() && typeof body.sampleId === "string" && body.sampleId.trim()) {
+      const sample = listImportSamples().find((s) => s.id === body.sampleId.trim());
+      if (!sample) {
+        sendJson(res, 404, { ok: false, error: `Unknown import sample "${body.sampleId}"` });
+        return;
+      }
+      rawMarkdown = sample.rawMarkdown;
+      if (!title) title = sample.title;
+      if (!role) role = sample.role;
+    }
+
+    const compiled = compileNotionExport({
+      title: title || "Imported Notion Workspace",
+      rawMarkdown,
+      role: role || "AI-Native Operator",
+    });
+    sendJson(res, 200, compiled);
+    return;
+  }
+
+  // 1c. Durable Free Cloud & Enterprise Waitlist (POST /api/waitlist & GET /api/waitlist/stats)
+  if (req.method === "POST" && pathname === "/api/waitlist") {
+    const body = await readJsonBody(req, 32 * 1024);
+    const result = await registerWaitlistSignup(body, { workspacesDir: getWorkspacesDir() });
+    sendJson(res, 200, result);
+    return;
+  }
+
+  if (req.method === "GET" && pathname === "/api/waitlist/stats") {
+    const stats = await getWaitlistStats({ workspacesDir: getWorkspacesDir() });
+    sendJson(res, 200, stats);
+    return;
+  }
+
   // 2. GET /api/templates
   if (req.method === "GET" && pathname === "/api/templates") {
     const slugs = listTemplateSlugs();
@@ -545,6 +690,122 @@ async function handleApi(req, res, urlObj, { customVault = null, port = DEFAULT_
       gitBranch: getGitBranch(workDir),
       gitLog: getGitLog(workDir, 30),
     });
+    return;
+  }
+
+  // 4a. POST /api/vault/:templateId/page/save (Notion-like live file edit + Git commit + fresh vault payload)
+  const pageSaveMatch = pathname.match(/^\/api\/vault\/([^/]+)\/page\/save$/);
+  if (req.method === "POST" && pageSaveMatch) {
+    const templateId = decodeURIComponent(pageSaveMatch[1]);
+    const workDir = ensureWorkingVault(templateId, customVault);
+    const body = await readJsonBody(req, 1 * 1024 * 1024);
+
+    if (typeof body.content !== "string") {
+      sendJson(res, 400, { ok: false, error: 'Body must include string field "content"' });
+      return;
+    }
+
+    const currentVault = loadVault(workDir);
+    const requestedFile =
+      typeof body.file === "string" && body.file.trim()
+        ? body.file.trim()
+        : typeof body.pageId === "string" && body.pageId.trim()
+          ? `pages/${body.pageId.trim().replace(/\.md$/, "")}.md`
+          : "";
+
+    const { relPath, fullPath } = resolveSafeEditableVaultFile(
+      workDir,
+      requestedFile,
+      currentVault.config?.airGapExcludedPaths || []
+    );
+
+    const secScan = scanTextForSecrets(body.content, { source: relPath });
+    if (!secScan.clean) {
+      sendJson(res, 400, {
+        ok: false,
+        error: `Blocked by PII/Secret Firewall: detected ${secScan.findings.map((f) => f.label).join(", ")}`,
+        findings: secScan.findings,
+      });
+      return;
+    }
+
+    // Validate JSON syntax if editing cortex.config.json or guardrails.json
+    if (relPath.endsWith(".json")) {
+      try {
+        JSON.parse(body.content);
+      } catch {
+        sendJson(res, 400, { ok: false, error: `Invalid JSON syntax in ${relPath}` });
+        return;
+      }
+    }
+
+    fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+    const prevContent = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, "utf8") : "";
+    const normalizedContent = body.content.endsWith("\n") ? body.content : `${body.content}\n`;
+    const changed = prevContent !== normalizedContent;
+
+    if (changed) {
+      fs.writeFileSync(fullPath, normalizedContent, "utf8");
+    }
+
+    const commitMsg =
+      typeof body.commitMessage === "string" && body.commitMessage.trim()
+        ? body.commitMessage.trim().slice(0, 120)
+        : `edit(${templateId}): update ${relPath}`;
+    const commitRes = commitFiles(workDir, [relPath], commitMsg);
+
+    const freshVault = loadVault(workDir);
+    const freshAudit = auditVaultDirectory(workDir, freshVault);
+    const gitLog = getGitLog(workDir, 30);
+
+    sendJson(res, 200, {
+      ok: true,
+      templateId,
+      file: relPath,
+      changed,
+      commitHash: commitRes.hash,
+      shortHash: commitRes.shortHash,
+      commitSubject: commitRes.subject,
+      gitCommitted: commitRes.committed,
+      gitNote: commitRes.note,
+      l0Tokens: freshVault.stats.l0Tokens,
+      l0WithinCap: freshVault.stats.l0WithinCap,
+      vault: {
+        id: templateId,
+        config: freshVault.config,
+        guardrails: freshVault.guardrails,
+        pages: freshVault.pages,
+        skills: freshVault.skills,
+        pageStats: freshVault.pageStats,
+        stats: freshVault.stats,
+        audit: freshAudit,
+        gitBranch: getGitBranch(workDir),
+        gitLog,
+      },
+      stats: freshVault.stats,
+      audit: freshAudit,
+      gitLog,
+    });
+    return;
+  }
+
+  // 4b. GET /api/vault/:templateId/export (1-Click Downloadable Vault JSON Bundle)
+  const vaultExportMatch = pathname.match(/^\/api\/vault\/([^/]+)\/export$/);
+  if (req.method === "GET" && vaultExportMatch) {
+    const templateId = decodeURIComponent(vaultExportMatch[1]);
+    const workDir = ensureWorkingVault(templateId, customVault);
+    const bundle = buildVaultExportBundle(templateId, workDir);
+    const download = searchParams.get("download") === "1" || searchParams.get("download") === "true";
+    const body = JSON.stringify(bundle, null, 2);
+    res.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...OPEN_CORS_HEADERS,
+      ...(download
+        ? { "Content-Disposition": `attachment; filename="hypercortex-${templateId}-vault.json"` }
+        : {}),
+    });
+    res.end(body);
     return;
   }
 
