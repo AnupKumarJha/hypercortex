@@ -412,11 +412,11 @@ export function renderBiTemporalView(container, ctx) {
         `Committed ${labState.lastNewFactId || entity}${supMsg}${hash ? ` (Git ${hash})` : ''}`,
         'success'
       );
+      labState.submitting = false;
       await onVaultMutated();
     } catch (err) {
-      onToast(`Fact commit failed: ${err.message}`, 'error');
-    } finally {
       labState.submitting = false;
+      onToast(`Fact commit failed: ${err.message}`, 'error');
       renderBiTemporalView(container, ctx);
     }
   });
@@ -435,11 +435,11 @@ export function renderBiTemporalView(container, ctx) {
         `Sleep-Time Consolidation complete${labState.lastSleepCommit ? ` (Git ${String(labState.lastSleepCommit).slice(0, 7)})` : ''}`,
         'success'
       );
+      labState.sleeping = false;
       await onVaultMutated();
     } catch (err) {
-      onToast(`Sleep consolidation failed: ${err.message}`, 'error');
-    } finally {
       labState.sleeping = false;
+      onToast(`Sleep consolidation failed: ${err.message}`, 'error');
       renderBiTemporalView(container, ctx);
     }
   });

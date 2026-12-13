@@ -339,15 +339,17 @@ export function renderMcpConnectView(container, ctx, opts = {}) {
       });
       mcpState.lastRpcResponse = rpc;
       mcpState.lastRpcDurationMs = Math.max(1, Math.round(performance.now() - t0));
+      mcpState.executing = false;
 
-      // Refresh vault if mutating MCP tool ran
+      // Refresh vault if mutating MCP tool ran (which also re-renders active mode with fresh ctx)
       if (/write_fact|log_episode|close_loop|sleep/.test(mcpState.selectedTool)) {
         await onVaultMutated();
+      } else {
+        renderMcpConnectView(container, ctx, { skipFetch: true });
       }
     } catch (err) {
-      mcpState.lastRpcError = err.message || 'MCP execution failed';
-    } finally {
       mcpState.executing = false;
+      mcpState.lastRpcError = err.message || 'MCP execution failed';
       renderMcpConnectView(container, ctx, { skipFetch: true });
     }
   });
