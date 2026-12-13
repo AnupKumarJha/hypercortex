@@ -20,12 +20,42 @@
       "source": "/api/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" },
-        { "key": "X-HyperCortex-Mode", "value": "vercel-serverless-oss" }
+        { "key": "X-HyperCortex-Mode", "value": "vercel-serverless-oss" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, POST, OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Accept, Mcp-Session-Id" }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    },
+    {
+      "source": "/llms-full.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    },
+    {
+      "source": "/.well-known/mcp.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
       ]
     }
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.mjs" },
+    { "source": "/llms.txt", "destination": "/web/llms.txt" },
+    { "source": "/llms-full.txt", "destination": "/web/llms-full.txt" },
+    { "source": "/.well-known/mcp.json", "destination": "/web/.well-known/mcp.json" },
     { "source": "/studio", "destination": "/api/index.mjs" },
     { "source": "/studio/", "destination": "/api/index.mjs" },
     { "source": "/studio/(.*)", "destination": "/src/studio/public/$1" },

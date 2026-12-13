@@ -1,0 +1,44 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Verify & Publish hypercortex-os to npm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Run full test suite
+        run: npm test
+
+      - name: Run Zero-PII & Secret Firewall Gate
+        run: node scripts/public_pii_gate.mjs
+
+      - name: Inspect package tarball
+        run: npm pack --dry-run
+
+      - name: Publish hypercortex-os with provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN secret is not configured yet. Skipping npm publish cleanly."
+            echo "Add NPM_TOKEN in GitHub repository secrets and re-run this workflow to publish hypercortex-os."
+            exit 0
+          fi
+          npm publish --provenance --access public

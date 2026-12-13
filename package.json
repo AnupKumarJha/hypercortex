@@ -4,10 +4,31 @@
   "description": "The Deterministic Context OS & Bi-Temporal Memory Firewall for AI Agents — local-first, Git-versioned, zero-dependency, native MCP.",
   "type": "module",
   "license": "MIT",
+  "author": "AnupKumarJha (https://github.com/AnupKumarJha)",
+  "homepage": "https://hypercortex-peach.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnupKumarJha/hypercortex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AnupKumarJha/hypercortex/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20.0.0"
   },
   "dependencies": {},
+  "files": [
+    "bin/",
+    "src/",
+    "templates/",
+    "tests/",
+    "company/",
+    "README.md",
+    "LICENSE"
+  ],
   "bin": {
     "hypercortex": "./bin/hypercortex.mjs",
     "hypercortex-os": "./bin/hypercortex.mjs"

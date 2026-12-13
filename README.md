@@ -10,13 +10,27 @@
 </p>
 
 <p align="center">
+  <a href="https://hypercortex-peach.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-hypercortex--peach.vercel.app-111827.svg" alt="Live Demo" /></a>
+  <a href="https://hypercortex-peach.vercel.app/studio"><img src="https://img.shields.io/badge/Live%20Studio-6--Mode%20App-2563EB.svg" alt="Live 6-Mode Studio" /></a>
+  <a href="https://hypercortex-peach.vercel.app/api/mcp"><img src="https://img.shields.io/badge/Public%20MCP-Free%20HTTP%20JSON--RPC-7C3AED.svg" alt="Free Public HTTP MCP" /></a>
+  <a href="https://hypercortex-peach.vercel.app/llms.txt"><img src="https://img.shields.io/badge/Agents-llms.txt-0F766E.svg" alt="Agent Discovery llms.txt" /></a>
+</p>
+
+<p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <a href="package.json"><img src="https://img.shields.io/badge/npm%20deps-0-brightgreen.svg" alt="0 npm dependencies" /></a>
   <a href="tests/adversarial_ci.test.mjs"><img src="https://img.shields.io/badge/Tests-60%2F60%20Passing-10B981.svg" alt="60/60 Tests Passing" /></a>
   <a href="templates/saas-founder"><img src="https://img.shields.io/badge/L0%20Core%20RAM-627%20tokens-2563EB.svg" alt="627-token L0 Core RAM" /></a>
   <a href="tests/adversarial_ci.test.mjs"><img src="https://img.shields.io/badge/1%2C000--Fact%20p50-0.49%20ms-0F766E.svg" alt="0.49ms p50 latency" /></a>
-  <a href="src/mcp/server.mjs"><img src="https://img.shields.io/badge/Stdio%20MCP-8%20Tools-7C3AED.svg" alt="8 Stdio MCP Tools" /></a>
-  <a href="vercel.json"><img src="https://img.shields.io/badge/Vercel-Ready-000000.svg" alt="Deploy to Vercel" /></a>
+  <a href="src/mcp/server.mjs"><img src="https://img.shields.io/badge/MCP-8%20Tools%20(HTTP%20%2B%20Stdio)-7C3AED.svg" alt="8 MCP Tools" /></a>
+</p>
+
+<p align="center">
+  <a href="https://hypercortex-peach.vercel.app"><strong>Live Site</strong></a> ·
+  <a href="https://hypercortex-peach.vercel.app/studio"><strong>Interactive 6-Mode Studio</strong></a> ·
+  <a href="https://hypercortex-peach.vercel.app/api/mcp"><strong>Free Remote HTTP MCP</strong></a> ·
+  <a href="https://hypercortex-peach.vercel.app/llms.txt"><strong><code>/llms.txt</code></strong></a> ·
+  <a href="https://hypercortex-peach.vercel.app/.well-known/mcp.json"><strong><code>/.well-known/mcp.json</code></strong></a>
 </p>
 
 ---
@@ -37,23 +51,39 @@ Cloud wikis like Notion were built for humans. When coding and executive agents 
 
 ## 60-Second Quickstart
 
-Requires **Node.js 20+** and **Git**. **Zero external runtime dependencies.**
+Requires **Node.js 20+** and **Git**. **Zero external runtime dependencies.** Works via **npm** (`hypercortex-os`) or directly from **GitHub** (`github:AnupKumarJha/hypercortex`) with zero wait:
 
 ```bash
 # 1. Scaffold a Git-initialized Cortex vault from 4 zero-PII starter templates
-npx hypercortex-os init ./my-cortex --template saas-founder
+npx -y hypercortex-os init ./my-cortex --template saas-founder
+# Direct from GitHub (works immediately without npm):
+# npx -y github:AnupKumarJha/hypercortex init ./my-cortex --template saas-founder
 # Templates: saas-founder | staff-engineer | ai-agency | enterprise-ops
 
 # 2. Launch the 6-mode Local Notion-Style Studio (Bi-Temporal Lab, Choke Simulator, MCP Playground)
-npx hypercortex-os studio --vault ./my-cortex --port 4330
+npx -y hypercortex-os studio --vault ./my-cortex --port 4330
 # -> Open http://127.0.0.1:4330
 
 # 3. Connect Claude Code, Cursor, Antigravity, Codex, or Windsurf over stdio MCP
-npx hypercortex-os mcp --vault ./my-cortex
+npx -y hypercortex-os mcp --vault ./my-cortex
 
 # 4. Run the 44-test Adversarial Context CI & 1,000-Fact Scale Suite + Sleep Consolidation
-npx hypercortex-os test --vault ./my-cortex
-npx hypercortex-os sleep --vault ./my-cortex
+npx -y hypercortex-os test --vault ./my-cortex
+npx -y hypercortex-os sleep --vault ./my-cortex
+```
+
+### Free Public Remote HTTP MCP (Zero Install, Zero API Key)
+
+Test all 8 MCP tools immediately over open CORS JSON-RPC 2.0 HTTP against any starter vault (`?vault=saas-founder|staff-engineer|ai-agency|enterprise-ops`):
+
+```bash
+# Inspect live MCP manifest
+curl -sS https://hypercortex-peach.vercel.app/api/mcp
+
+# Cold-boot 627-token L0 Core RAM over HTTP JSON-RPC 2.0
+curl -sS -X POST "https://hypercortex-peach.vercel.app/api/mcp?vault=saas-founder" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"cortex_boot","arguments":{}}}'
 ```
 
 ---
@@ -111,9 +141,9 @@ Measured directly against HyperCortex `v0.1.0` (`60/60` E2E & CI tests, `1,000`-
 
 ## Connect Your Agents via MCP (Copy-Paste)
 
-`hypercortex-os mcp` runs a real **JSON-RPC 2.0 MCP Server** over `stdio` exposing **8 tools** (`cortex_boot`, `cortex_retrieve`, `cortex_write_fact`, `cortex_log_episode`, `cortex_close_loop`, `cortex_sleep_consolidate`, `cortex_audit_guardrails`, `cortex_export_boot_prompt`) plus vault resources with `-32003` air-gap enforcement.
+HyperCortex exposes the exact same **8 MCP tools** (`cortex_boot`, `cortex_retrieve`, `cortex_write_fact`, `cortex_log_episode`, `cortex_close_loop`, `cortex_sleep_consolidate`, `cortex_audit_guardrails`, `cortex_export_boot_prompt`) over **Local Private Stdio MCP** and **Free Public Remote HTTP MCP**.
 
-### Claude Code / Cursor / Windsurf / Antigravity (`mcp.json`)
+### Option A · Local Private Stdio MCP (`mcp.json` for Claude Code / Cursor / Windsurf / Antigravity)
 
 ```json
 {
@@ -126,6 +156,20 @@ Measured directly against HyperCortex `v0.1.0` (`60/60` E2E & CI tests, `1,000`-
 }
 ```
 
+Direct-from-GitHub equivalent (`args: ["-y", "github:AnupKumarJha/hypercortex", "mcp", "--vault", "/path/to/my-cortex"]`).
+
+### Option B · Free Public Remote HTTP MCP (`mcp.json` — Zero Install)
+
+```json
+{
+  "mcpServers": {
+    "hypercortex-public": {
+      "url": "https://hypercortex-peach.vercel.app/api/mcp?vault=saas-founder"
+    }
+  }
+}
+```
+
 ### OpenAI Codex CLI (`~/.codex/config.toml`)
 
 ```toml
@@ -133,6 +177,8 @@ Measured directly against HyperCortex `v0.1.0` (`60/60` E2E & CI tests, `1,000`-
 command = "npx"
 args = ["-y", "hypercortex-os", "mcp", "--vault", "/path/to/my-cortex"]
 ```
+
+For autonomous AI agents discovering HyperCortex programmatically, point them at [`https://hypercortex-peach.vercel.app/llms.txt`](https://hypercortex-peach.vercel.app/llms.txt), [`/llms-full.txt`](https://hypercortex-peach.vercel.app/llms-full.txt), or [`/.well-known/mcp.json`](https://hypercortex-peach.vercel.app/.well-known/mcp.json).
 
 ---
 

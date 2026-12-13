@@ -66,6 +66,14 @@ export const WORKSPACES_DIR = getWorkspacesDir();
 const HOST = "127.0.0.1";
 const DEFAULT_PORT = Number.parseInt(process.env.PORT || "4330", 10) || 4330;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
+const MAX_MCP_BODY_BYTES = 1 * 1024 * 1024;
+const PUBLIC_BASE_URL = "https://hypercortex-peach.vercel.app";
+
+const OPEN_CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id",
+};
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -91,18 +99,21 @@ function sendJson(res, statusCode, payload) {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "X-HyperCortex-Mode": "local-oss-zero-external-writes",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    ...OPEN_CORS_HEADERS,
     ...(statusCode === 413 ? { Connection: "close" } : {}),
   });
   res.end(body);
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
   // Vercel serverless runtime may pre-parse req.body before invoking the handler
   if (req.body !== undefined) {
     if (typeof req.body === "string") {
+      if (Buffer.byteLength(req.body, "utf8") > maxBytes) {
+        const err = new Error(`Request body exceeds ${Math.round(maxBytes / (1024 * 1024))}MB limit`);
+        err.statusCode = 413;
+        return Promise.reject(err);
+      }
       const trimmed = req.body.trim();
       if (!trimmed) return Promise.resolve({});
       try {
@@ -124,6 +135,12 @@ function readJsonBody(req) {
       err.statusCode = 400;
       return Promise.reject(err);
     }
+    const serializedLen = Buffer.byteLength(JSON.stringify(req.body), "utf8");
+    if (serializedLen > maxBytes) {
+      const err = new Error(`Request body exceeds ${Math.round(maxBytes / (1024 * 1024))}MB limit`);
+      err.statusCode = 413;
+      return Promise.reject(err);
+    }
     return Promise.resolve(req.body);
   }
 
@@ -134,9 +151,9 @@ function readJsonBody(req) {
     req.on("data", (chunk) => {
       if (aborted) return;
       totalBytes += chunk.length;
-      if (totalBytes > MAX_BODY_BYTES) {
+      if (totalBytes > maxBytes) {
         aborted = true;
-        const err = new Error("Request body exceeds 2MB limit");
+        const err = new Error(`Request body exceeds ${Math.round(maxBytes / (1024 * 1024))}MB limit`);
         err.statusCode = 413;
         req.resume();
         reject(err);
@@ -337,11 +354,117 @@ async function handleApi(req, res, urlObj, { customVault = null, port = DEFAULT_
 
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      ...OPEN_CORS_HEADERS,
+      "Access-Control-Max-Age": "86400",
     });
     res.end();
+    return;
+  }
+
+  // 0. Public Stateless Remote HTTP MCP Endpoint (GET /api/mcp & POST /api/mcp)
+  if (pathname === "/api/mcp" || pathname === "/api/mcp/") {
+    const availableVaults = listTemplateSlugs();
+    const defaultVault = availableVaults[0] || "saas-founder";
+
+    if (req.method === "GET") {
+      const activeOrigin = `${urlObj.protocol}//${urlObj.host}`;
+      sendJson(res, 200, {
+        ok: true,
+        name: "hypercortex-mcp",
+        packageName: "hypercortex-os",
+        version: "0.1.0",
+        license: "MIT",
+        protocol: "MCP JSON-RPC 2.0 over HTTP",
+        protocolVersions: ["2025-03-26", "2024-11-05"],
+        endpoint: `${PUBLIC_BASE_URL}/api/mcp`,
+        activeEndpoint: `${activeOrigin}/api/mcp`,
+        auth: "none (free public demo & sandbox)",
+        maxBodyBytes: MAX_MCP_BODY_BYTES,
+        supportedMethods: [
+          "initialize",
+          "notifications/initialized",
+          "ping",
+          "tools/list",
+          "tools/call",
+          "resources/list",
+          "resources/read",
+        ],
+        defaultVault,
+        availableVaults,
+        vaultSelection: "Pass ?vault=<slug> query param (default: saas-founder)",
+        localStdioAlternatives: [
+          "npx -y hypercortex-os mcp",
+          "npx -y github:AnupKumarJha/hypercortex mcp",
+        ],
+        toolsCount: MCP_TOOLS.length,
+        tools: MCP_TOOLS.map((t) => ({
+          name: t.name,
+          description: t.description,
+          inputSchema: t.inputSchema,
+        })),
+        discovery: {
+          llmsTxt: `${PUBLIC_BASE_URL}/llms.txt`,
+          llmsFullTxt: `${PUBLIC_BASE_URL}/llms-full.txt`,
+          wellKnownMcp: `${PUBLIC_BASE_URL}/.well-known/mcp.json`,
+          studio: `${PUBLIC_BASE_URL}/studio`,
+          github: "https://github.com/AnupKumarJha/hypercortex",
+        },
+      });
+      return;
+    }
+
+    if (req.method === "POST") {
+      const vaultSlug = searchParams.get("vault") || defaultVault;
+      let workDir;
+      try {
+        workDir = ensureWorkingVault(vaultSlug, customVault);
+      } catch (vaultErr) {
+        sendJson(res, vaultErr?.statusCode || 404, {
+          jsonrpc: "2.0",
+          id: null,
+          error: {
+            code: -32602,
+            message: vaultErr?.message || `Unknown vault "${vaultSlug}"`,
+            data: { availableVaults },
+          },
+        });
+        return;
+      }
+
+      let rpcPayload;
+      try {
+        rpcPayload = await readJsonBody(req, MAX_MCP_BODY_BYTES);
+      } catch (bodyErr) {
+        const status = bodyErr?.statusCode || 400;
+        sendJson(res, status, {
+          jsonrpc: "2.0",
+          id: null,
+          error: {
+            code: status === 413 ? -32000 : -32700,
+            message: bodyErr?.message || "Invalid JSON-RPC payload",
+          },
+        });
+        return;
+      }
+
+      const rpcRes = handleMcpRequest(rpcPayload, workDir);
+      if (rpcRes === null) {
+        // JSON-RPC 2.0 notification (e.g. notifications/initialized) -> 202 Accepted
+        res.writeHead(202, {
+          ...OPEN_CORS_HEADERS,
+          "Cache-Control": "no-store",
+        });
+        res.end();
+        return;
+      }
+      sendJson(res, 200, rpcRes);
+      return;
+    }
+
+    sendJson(res, 405, {
+      ok: false,
+      error: "Method not allowed on /api/mcp. Use GET (manifest), POST (JSON-RPC 2.0), or OPTIONS.",
+    });
     return;
   }
 

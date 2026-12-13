@@ -442,6 +442,24 @@
             <a href="/studio" class="btn btn-secondary btn-sm" style="margin-top: 14px; width: 100%;">Test all 8 MCP tools live in Studio →</a>
           </div>
         </div>
+
+        <!-- For AI Agents: Free Public HTTP MCP + Machine Discovery -->
+        <aside class="honest-callout" style="margin-top: 24px;" aria-label="For AI Agents: Free Public HTTP MCP and llms.txt discovery">
+          <div class="honest-badge mono">FOR AI AGENTS</div>
+          <div>
+            <h3 class="honest-title">Free Public Remote HTTP MCP + <code>/llms.txt</code> Discovery</h3>
+            <p class="honest-body">
+              Call all 8 tools immediately over open-CORS JSON-RPC 2.0 HTTP with zero install or API key at
+              <a href="https://hypercortex-peach.vercel.app/api/mcp" target="_blank" rel="noopener noreferrer"><code class="mono">https://hypercortex-peach.vercel.app/api/mcp</code></a>
+              (or run privately via <code class="mono">npx -y hypercortex-os mcp</code> / <code class="mono">npx -y github:AnupKumarJha/hypercortex mcp</code>).
+              Agent discovery manifests:
+              <a href="/llms.txt"><code class="mono">/llms.txt</code></a> ·
+              <a href="/llms-full.txt"><code class="mono">/llms-full.txt</code></a> ·
+              <a href="/.well-known/mcp.json"><code class="mono">/.well-known/mcp.json</code></a> ·
+              <a href="https://github.com/AnupKumarJha/hypercortex" target="_blank" rel="noopener noreferrer">GitHub Source</a>.
+            </p>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -524,8 +542,10 @@
       </div>
       <div class="footer-links">
         <a href="/studio">Interactive Studio</a>
+        <a href="/api/mcp">Public MCP</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/.well-known/mcp.json">mcp.json</a>
         <a href="#cinema">Launch Film</a>
-        <a href="#benchmark">Live Simulator</a>
         <a href="https://github.com/AnupKumarJha/hypercortex" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>

@@ -48,7 +48,22 @@ const MIME_TYPES = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-function serveFileSafe(req, res, rootDir, relPath, { supportRanges = false, fallbackIndex = false } = {}) {
+function serveFileSafe(
+  req,
+  res,
+  rootDir,
+  relPath,
+  { supportRanges = false, fallbackIndex = false, openCors = false, contentTypeOverride = null } = {}
+) {
+  if (req.method === "OPTIONS" && openCors) {
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Session-Id",
+    });
+    res.end();
+    return true;
+  }
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Method Not Allowed");
@@ -78,7 +93,8 @@ function serveFileSafe(req, res, rootDir, relPath, { supportRanges = false, fall
 
   const stat = fs.statSync(target);
   const ext = path.extname(target).toLowerCase();
-  const contentType = MIME_TYPES[ext] || "application/octet-stream";
+  const contentType = contentTypeOverride || MIME_TYPES[ext] || "application/octet-stream";
+  const corsHeaders = openCors ? { "Access-Control-Allow-Origin": "*" } : {};
 
   // HTTP Range support for crisp HTML5 <video> seeking/chapter jumps
   const rangeHeader = supportRanges ? req.headers.range : null;
@@ -112,6 +128,7 @@ function serveFileSafe(req, res, rootDir, relPath, { supportRanges = false, fall
     "Content-Length": stat.size,
     "Accept-Ranges": supportRanges ? "bytes" : "none",
     "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=60",
+    ...corsHeaders,
   });
   if (req.method === "HEAD") {
     res.end();
@@ -131,6 +148,28 @@ export function createVercelPreviewServer() {
       if (pathname.startsWith("/api/") || pathname === "/studio" || pathname === "/studio/") {
         await vercelApiHandler(req, res);
         return;
+      }
+
+      // 1b. AI Agent Discovery files (/llms.txt, /llms-full.txt, /.well-known/mcp.json) with open CORS
+      if (pathname === "/llms.txt" || pathname === "/llms-full.txt") {
+        if (
+          serveFileSafe(req, res, WEB_DIR, pathname, {
+            openCors: true,
+            contentTypeOverride: "text/plain; charset=utf-8",
+          })
+        ) {
+          return;
+        }
+      }
+      if (pathname === "/.well-known/mcp.json") {
+        if (
+          serveFileSafe(req, res, WEB_DIR, pathname, {
+            openCors: true,
+            contentTypeOverride: "application/json; charset=utf-8",
+          })
+        ) {
+          return;
+        }
       }
 
       // 2. /studio/* -> src/studio/public/*

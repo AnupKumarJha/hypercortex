@@ -1,0 +1,46 @@
+# HyperCortex
+
+> Local-first, Git-versioned Deterministic Context OS, Bi-Temporal Fact Graph, and Memory Firewall for AI agents. MIT licensed, 0 external npm dependencies, 627-token L0 Core RAM cold boot, 0.49 ms p50 retrieval at 1,000 facts, and 44/44 adversarial Context CI.
+
+## Free Public Remote HTTP MCP (Zero Install, Zero API Key)
+
+Any AI agent or HTTP client can call HyperCortex immediately over JSON-RPC 2.0 HTTP:
+
+- **MCP Endpoint:** `POST https://hypercortex-peach.vercel.app/api/mcp`
+- **Self-Describing Manifest:** `GET https://hypercortex-peach.vercel.app/api/mcp`
+- **Vault Selection:** Append `?vault=saas-founder` (default), `?vault=staff-engineer`, `?vault=ai-agency`, or `?vault=enterprise-ops`
+- **Supported JSON-RPC Methods:** `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`, `resources/list`, `resources/read`
+- **Machine-Readable MCP Discovery:** `https://hypercortex-peach.vercel.app/.well-known/mcp.json`
+
+## Instant Local Private Stdio MCP & CLI (MIT Free)
+
+Run completely locally against your own Git-backed Markdown vault with zero cloud calls:
+
+- Via npm: `npx -y hypercortex-os mcp --vault ./my-cortex`
+- Direct from GitHub (works immediately): `npx -y github:AnupKumarJha/hypercortex mcp --vault ./my-cortex`
+- Scaffold a new vault: `npx -y hypercortex-os init ./my-cortex --template saas-founder` (or `npx -y github:AnupKumarJha/hypercortex init ./my-cortex`)
+- Local 6-mode Studio UI: `npx -y hypercortex-os studio --vault ./my-cortex --port 4330`
+- Run Context CI & Sleep Consolidation: `npx -y hypercortex-os test` · `npx -y hypercortex-os sleep`
+
+## 8 Native MCP Tools
+
+- `cortex_boot`: Return pinned `<=850`-token L0 Core RAM (`about`, `core-ram`, `tension-radar`, `concept-index`) and reply contract.
+- `cortex_retrieve`: Run hybrid `0.30*BM25 + 0.25*EntityPPR + 0.20*Tension + 0.15*Recency + 0.10*Guardrail` retrieval with strict bi-temporal `Status != SUPERSEDED && Invalid_At == NULL` filtering and prompt-injection / air-gap detection.
+- `cortex_write_fact`: Write a verified `ACTIVE` fact, automatically supersede conflicting active facts for the same entity (`Invalid_At` + `Superseded_By`), block raw secrets, and commit atomically to Git.
+- `cortex_log_episode`: Record a decision, prediction, observed outcome, and permanent calibration rule patch.
+- `cortex_close_loop`: Close an open commitment loop (strictly rejects vague proofs; requires concrete verifiable evidence).
+- `cortex_sleep_consolidate`: Run Letta-style offline compaction, sweep duplicate active conflicts, verify L0 token cap, and create a Git checkpoint.
+- `cortex_audit_guardrails`: Evaluate prompts against config-driven guardrails and run PII/air-gap scans.
+- `cortex_export_boot_prompt`: Generate a `<900`-character cross-model system boot prompt.
+
+## Live URLs & REST Endpoints
+
+- [Flagship Website & Launch Film](https://hypercortex-peach.vercel.app): Interactive homepage, 40s 1080p demo, and live Context-Choke Simulator
+- [Live 6-Mode Interactive Studio](https://hypercortex-peach.vercel.app/studio): Workspace, Bi-Temporal Fact Lab, Choke Simulator, MCP Playground, Context CI, and Company Blueprint
+- [Full Machine Reference (`llms-full.txt`)](https://hypercortex-peach.vercel.app/llms-full.txt): Copy-paste JSON-RPC calls, agent `mcp.json` configs, and 7-layer architecture spec
+- [MCP Discovery Manifest (`/.well-known/mcp.json`)](https://hypercortex-peach.vercel.app/.well-known/mcp.json): Structured remote + local MCP server metadata
+- [Public GitHub Repository](https://github.com/AnupKumarJha/hypercortex): Full MIT source code, 4 zero-PII starter templates, and 60/60 E2E & Context CI tests
+- `GET https://hypercortex-peach.vercel.app/api/health`: Runtime health and package metadata
+- `GET https://hypercortex-peach.vercel.app/api/templates`: List all 4 starter vaults with live L0 token counts
+- `POST https://hypercortex-peach.vercel.app/api/vault/saas-founder/simulate`: Side-by-side Naive Flat-RAG vs. HyperCortex benchmark
+- `GET https://hypercortex-peach.vercel.app/api/mcp`: Remote MCP manifest and tool schemas

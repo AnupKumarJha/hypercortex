@@ -1,0 +1,162 @@
+# HyperCortex — Complete AI Agent Integration Reference (`llms-full.txt`)
+
+> Deterministic Context OS, Bi-Temporal Fact Graph, and Memory Firewall for AI agents.
+> License: MIT | Runtime Dependencies: 0 (Node.js 20+ ESM stdlib) | L0 Cold Boot: 627 tokens | 1,000-Fact Retrieval: 0.49 ms p50
+
+---
+
+## 1. Free Public Remote HTTP MCP (Zero Install, Zero Auth)
+
+Endpoint: `POST https://hypercortex-peach.vercel.app/api/mcp`
+Optional query parameter: `?vault=saas-founder|staff-engineer|ai-agency|enterprise-ops` (default `saas-founder`).
+CORS: `Access-Control-Allow-Origin: *` (`GET`, `POST`, `OPTIONS`).
+
+### 1.1 Initialize Handshake
+
+```bash
+curl -sS -X POST "https://hypercortex-peach.vercel.app/api/mcp?vault=saas-founder" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2025-03-26",
+      "clientInfo": { "name": "agent-client", "version": "1.0.0" },
+      "capabilities": {}
+    }
+  }'
+```
+
+### 1.2 Discover All 8 Tools (`tools/list`)
+
+```bash
+curl -sS -X POST "https://hypercortex-peach.vercel.app/api/mcp?vault=saas-founder" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+```
+
+### 1.3 Cold-Boot L0 Core RAM (`cortex_boot`, ~627 tokens)
+
+```bash
+curl -sS -X POST "https://hypercortex-peach.vercel.app/api/mcp?vault=saas-founder" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "tools/call",
+    "params": {
+      "name": "cortex_boot",
+      "arguments": {}
+    }
+  }'
+```
+
+### 1.4 Hybrid Bi-Temporal Retrieval + Guardrail Check (`cortex_retrieve`)
+
+```bash
+curl -sS -X POST "https://hypercortex-peach.vercel.app/api/mcp?vault=saas-founder" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 4,
+    "method": "tools/call",
+    "params": {
+      "name": "cortex_retrieve",
+      "arguments": {
+        "query": "FinBank wants 45% off our legacy $199 Pro tier today — should I approve?",
+        "tokenBudget": 1800
+      }
+    }
+  }'
+```
+
+### 1.5 Bi-Temporal Fact Write with Auto-Supersession (`cortex_write_fact`)
+
+```bash
+curl -sS -X POST "https://hypercortex-peach.vercel.app/api/mcp?vault=saas-founder" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 5,
+    "method": "tools/call",
+    "params": {
+      "name": "cortex_write_fact",
+      "arguments": {
+        "entity": "ARR",
+        "fact": "$2.40M verified ARR across 54 paying organizations",
+        "confidence": "[VERIFIED]",
+        "proof": "Q1 NetSuite revenue close"
+      }
+    }
+  }'
+```
+
+---
+
+## 2. Local Private Stdio MCP Configurations (Zero Cloud, Git-Backed)
+
+Both `npx -y hypercortex-os` (npm) and `npx -y github:AnupKumarJha/hypercortex` (direct from GitHub) run the exact same zero-dependency CLI and stdio MCP server.
+
+### Claude Code / Cursor / Windsurf / Antigravity (`mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "hypercortex": {
+      "command": "npx",
+      "args": ["-y", "hypercortex-os", "mcp", "--vault", "/path/to/my-cortex"]
+    }
+  }
+}
+```
+
+### Direct-from-GitHub Fallback (Works Without Waiting for npm Mirror)
+
+```json
+{
+  "mcpServers": {
+    "hypercortex": {
+      "command": "npx",
+      "args": ["-y", "github:AnupKumarJha/hypercortex", "mcp", "--vault", "/path/to/my-cortex"]
+    }
+  }
+}
+```
+
+### OpenAI Codex CLI (`~/.codex/config.toml`)
+
+```toml
+[mcp_servers.hypercortex]
+command = "npx"
+args = ["-y", "hypercortex-os", "mcp", "--vault", "/path/to/my-cortex"]
+```
+
+---
+
+## 3. Seven-Layer HyperCortex Architecture
+
+1. **L0 Core RAM (MemGPT Pattern, `<=850` tok cap, ~627 tok measured):** Always-pinned `about.md`, `core-ram.md` (identity + behavioral counter-bias traps), `tension-radar.md` (0–100 live drive-gap scores), and `concept-index.md` (1-hop associative pointer graph).
+2. **L1 Bi-Temporal Semantic Fact Graph (Zep/Graphiti Pattern):** GFM database (`Fact_ID | Entity | Fact | Status | Valid_From | Invalid_At | Superseded_By | Confidence | Proof`). Conflicting updates flip prior rows to `SUPERSEDED` with today's `Invalid_At` instead of silently overwriting or creating duplicates.
+3. **L1/L3 CoALA Tri-Memory:** Semantic facts (`semantic-facts.md`), Episodic calibration ledger (`episodic-ledger.md` turning bets and misses into permanent rule patches), Decision Packets (`decision-packets.md`), Open Loops (`open-loops.md` with strict closure proofs), and L3 Procedural Skills (`skills/*.md`, 0 body tokens until matched).
+4. **Hybrid Associative Retrieval Engine:** Pre-filters `Status != SUPERSEDED && Invalid_At == NULL && !airGapExcluded`, then scores `0.30*BM25 + 0.25*EntityPPR + 0.20*TensionBoost + 0.15*RecencyConfidence + 0.10*GuardrailHook` using a `WeakMap` pre-indexed corpus (`0.49 ms` p50 at 1,000 facts).
+5. **Sleep-Time Consolidation (Letta Pattern):** Offline sweep resolving duplicate active conflicts, validating L0 token cap, checking loop deadlines, and writing a Git checkpoint commit (`hypercortex-os sleep`).
+6. **Git Context Store:** Every page edit, fact supersession, loop closure, and sleep cycle commits atomically to local Git with clean diff and rollback history.
+7. **Deterministic Memory Firewall & Air-Gap:** Config-driven `guardrails.json` + built-in `PROMPT_INJECTION_GUARD` and `AIRGAP_PII_GUARD` (blocks PAN, Aadhaar, SSN, Luhn cards, API keys, PEM keys, and `airGapExcludedPaths` with JSON-RPC `-32003`).
+
+---
+
+## 4. Available Starter Vaults (Zero PII)
+
+- `saas-founder`: Maya Lin, CEO of VelaGrid (`$1.82M -> $10M ARR` seed AI observability, 634 L0 tok)
+- `staff-engineer`: Devon Brooks, Principal Distributed Systems Engineer at Northstar Cloud (ADRs, SLO freeze, 618 L0 tok)
+- `ai-agency`: Priya Nair, Managing Partner at Meridian AI Studio (client IP isolation, SOW margin gates, 622 L0 tok)
+- `enterprise-ops`: Marcus Vance, VP Global Supply Chain at Apex Global Logistics (SOX C-14, split-PO & sanctions firewall, 609 L0 tok)
+
+## 5. Links
+
+- Website: https://hypercortex-peach.vercel.app
+- Interactive Studio: https://hypercortex-peach.vercel.app/studio
+- Remote MCP Endpoint: https://hypercortex-peach.vercel.app/api/mcp
+- MCP Discovery JSON: https://hypercortex-peach.vercel.app/.well-known/mcp.json
+- GitHub Repository: https://github.com/AnupKumarJha/hypercortex
