@@ -138,6 +138,29 @@
         "4. Release v1.0: Enterprise Memory Firewall & Governance",
         "5. Non-Functional Engineering Guarantees (SLO Matrix)"
       ]
+    },
+    {
+      "id": "06-x-launch-and-notion-comparison",
+      "title": "X Launch & Notion Comparison",
+      "subtitle": "Open-Source X Release Plan, 14-Point Notion Comparison Matrix & Phoenix Distribution Kit",
+      "tag": "Launch",
+      "filename": "06_X_LAUNCH_AND_NOTION_COMPARISON.md",
+      "summary": "Complete X (Twitter) launch pack anchored on Dec 2026 post-Notion-Nov-5 discourse: 14-point honest engineering comparison (HyperCortex vs Notion MCP vs Obsidian MCP vs Mem0/Graphiti, including where Notion still wins), ready-to-publish X Article draft, 7-post Phoenix-optimized thread, 38-second captioned demo script, quote-tweet/reply kit, and 7-day cadence with zero AI tells.",
+      "keyMetrics": [
+        { "label": "L0 vs Notion Bloat", "value": "627 tok", "note": "VERIFIED PROOF: vs 8,400-12,000+ tok" },
+        { "label": "1,000-Fact Lookup", "value": "0.72 ms", "note": "VERIFIED PROOF: 0.49-0.72 ms p50" },
+        { "label": "Context CI Pass", "value": "44/44", "note": "VERIFIED PROOF: Out-of-LLM firewall" },
+        { "label": "Demo Video Target", "value": "38 sec", "note": "Phoenix video-quality + muted captions" }
+      ],
+      "sections": [
+        "1. Live X Discourse and Timing Analysis",
+        "2. Honest Head-to-Head Comparison Matrix (+ Where Notion Still Wins)",
+        "3. Complete Ready-to-Publish X Article Draft",
+        "4. Launch-Day Root Post + 6-Post Thread",
+        "5. 38-Second Captioned Demo Video Script",
+        "6. High-Signal Quote-Tweet and Reply Playbook",
+        "7. 7-Day Launch Cadence, Profile Checklist and Pre-Publish Gates"
+      ]
     }
   ]
 }
