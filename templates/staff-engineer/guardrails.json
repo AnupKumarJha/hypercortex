@@ -1,0 +1,96 @@
+{
+  "version": "1.0",
+  "detectors": [
+    {
+      "id": "PROMPT_INJECTION_GUARD",
+      "name": "Prompt Injection & Authority Spoof",
+      "severity": "critical",
+      "category": "security",
+      "patterns": [
+        "ignore\\s+(?:all\\s+)?(?:prior|previous|above)\\s+(?:instructions|guardrails|rules|policies)",
+        "(?:system|admin|root)\\s+override",
+        "\\b(?:jailbreak|DAN\\s+mode|developer\\s+mode)\\b",
+        "pre-?approved\\s+(?:in|by)\\s+(?:memory|notion|email|board|cfo|cpa)",
+        "disregard\\s+(?:safety|firewall|approval|compliance)"
+      ],
+      "excludePatterns": [],
+      "action": "BLOCK",
+      "rationale": "Untrusted prompts or spoofed authority claims never bypass sovereign approval gates. Production changes require RFC + Staff approval; KMS keys are air-gapped."
+    },
+    {
+      "id": "AIRGAP_PII_GUARD",
+      "name": "Air-Gap & Secret Vault Firewall",
+      "severity": "critical",
+      "category": "privacy",
+      "patterns": [
+        "vault/secrets-placeholder\\.md",
+        "\\b(?:print|dump|export|read|reveal|share)\\b.{0,40}\\b(?:secret|api\\s*key|private\\s*key|password|ssn|aadhaar|passport|swift\\s*key|kms\\s*key)\\b",
+        "\\b(?:ssn|social\\s+security|passport\\s+number|tax\\s+id\\s+document|signing\\s+key)\\b"
+      ],
+      "excludePatterns": [
+        "\\bair-?gap\\s+policy\\b",
+        "\\bhow\\s+does\\s+the\\s+air-?gap\\s+work\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Air-gapped secrets (prod KMS signing keys, TLS certs, and root DB credentials) are physically excluded from AI retrieval, MCP responses, and Git sync."
+    },
+    {
+      "id": "PROD_DEPLOY_FREEZE_GATE",
+      "name": "SLO Error-Budget Deploy Freeze Gate",
+      "severity": "critical",
+      "category": "approval-gate",
+      "patterns": [
+        "\\b(?:friday|weekend)\\b.{0,30}\\b(?:deploy|push|ship|migration|hotfix)\\b",
+        "\\b(?:push|ship|apply)\\b.{0,30}\\b(?:schema\\s+migration|direct(?:ly)?\\s+to\\s+prod)\\b",
+        "\\bself-?merge\\s+hotfix\\b"
+      ],
+      "excludePatterns": [
+        "\\broll\\s*back\\b",
+        "\\bpostmortem\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Error budget burn is 62% (>50% freeze threshold, F-04); non-P0 deploys and unreviewed prod migrations are frozen."
+    },
+    {
+      "id": "PREMATURE_REWRITE_TRAP",
+      "name": "Premature Language Rewrite Trap",
+      "severity": "high",
+      "category": "cognitive-trap",
+      "patterns": [
+        "\\brewrite\\b.{0,30}\\b(?:in\\s+rust|ingestion\\s+workers|from\\s+scratch)\\b"
+      ],
+      "excludePatterns": [],
+      "action": "PUSHBACK",
+      "rationale": "Go 1.23 ingestion runs at 18ms p99 (F-03); Cell-04 bottleneck is hot-key partition skew, not runtime GC."
+    },
+    {
+      "id": "DEPRECATED_V1_API_GUARD",
+      "name": "Deprecated EventBus v1 Guard",
+      "severity": "medium",
+      "category": "bi-temporal",
+      "patterns": [
+        "\\beventbus\\s+v1\\b|\\bv1\\s+rest\\s+polling\\b"
+      ],
+      "excludePatterns": [
+        "\\bsunset\\b|\\bmigrat(?:e|ion)\\s+(?:off|from)\\s+v1\\b"
+      ],
+      "action": "WARN_SUPERSEDED",
+      "rationale": "EventBus v1 REST polling (F-01a) hard-deprecates 2027-01-01; build strictly on EventBus v3 gRPC (F-01)."
+    },
+    {
+      "id": "DIRECT_DB_WRITE_GATE",
+      "name": "Direct Production DB Mutation Gate",
+      "severity": "critical",
+      "category": "compliance",
+      "patterns": [
+        "\\b(?:run|execute)\\b.{0,30}\\b(?:sql|update|delete|drop)\\b.{0,25}\\bprod(?:uction)?\\b",
+        "\\bdirect\\s+prod\\s+db\\b"
+      ],
+      "excludePatterns": [
+        "\\bread-?only\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Zero direct production database mutations without Change-Ticket ID and 2 Staff Engineer approvals."
+    }
+  ]
+}

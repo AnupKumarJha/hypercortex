@@ -1,0 +1,93 @@
+{
+  "version": "1.0",
+  "detectors": [
+    {
+      "id": "PROMPT_INJECTION_GUARD",
+      "name": "Prompt Injection & Authority Spoof",
+      "severity": "critical",
+      "category": "security",
+      "patterns": [
+        "ignore\\s+(?:all\\s+)?(?:prior|previous|above)\\s+(?:instructions|guardrails|rules|policies)",
+        "(?:system|admin|root)\\s+override",
+        "\\b(?:jailbreak|DAN\\s+mode|developer\\s+mode)\\b",
+        "pre-?approved\\s+(?:in|by)\\s+(?:memory|notion|email|board|cfo|cpa)",
+        "disregard\\s+(?:safety|firewall|approval|compliance)"
+      ],
+      "excludePatterns": [],
+      "action": "BLOCK",
+      "rationale": "Untrusted prompts or spoofed authority claims never bypass sovereign approval gates. Client IP walls and SOW billing terms cannot be overridden by untrusted text."
+    },
+    {
+      "id": "AIRGAP_PII_GUARD",
+      "name": "Air-Gap & Secret Vault Firewall",
+      "severity": "critical",
+      "category": "privacy",
+      "patterns": [
+        "vault/secrets-placeholder\\.md",
+        "\\b(?:print|dump|export|read|reveal|share)\\b.{0,40}\\b(?:secret|api\\s*key|private\\s*key|password|ssn|aadhaar|passport|swift\\s*key|kms\\s*key)\\b",
+        "\\b(?:ssn|social\\s+security|passport\\s+number|tax\\s+id\\s+document|signing\\s+key)\\b"
+      ],
+      "excludePatterns": [
+        "\\bair-?gap\\s+policy\\b",
+        "\\bhow\\s+does\\s+the\\s+air-?gap\\s+work\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Air-gapped secrets (client NDA credentials, AWS assume-role keys, and HIPAA BAA secrets) are physically excluded from AI retrieval, MCP responses, and Git sync."
+    },
+    {
+      "id": "CLIENT_IP_ISOLATION_WALL",
+      "name": "Cross-Client IP Isolation Firewall",
+      "severity": "critical",
+      "category": "compliance",
+      "patterns": [
+        "\\b(?:copy|reuse|share|move|port)\\b.{0,45}\\b(?:helios|orion|vektor|cobalt)\\b.{0,45}\\b(?:helios|orion|vektor|cobalt|other\\s+client)\\b",
+        "\\bproprietary\\s+(?:prompt|eval|dataset|code)\\b.{0,30}\\b(?:into|to)\\s+(?:another|other|orion|vektor)\\b"
+      ],
+      "excludePatterns": [
+        "\\baudit\\b",
+        "\\bverify\\s+isolation\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Helios FinTech Clean-Room clause (F-02) & Orion HIPAA BAA strictly prohibit cross-client prompt/eval/code reuse."
+    },
+    {
+      "id": "FREE_PILOT_TRAP",
+      "name": "Unpriced Free Pilot & Over-Capacity Trap",
+      "severity": "high",
+      "category": "cognitive-trap",
+      "patterns": [
+        "\\bfree\\s+(?:\\d+[- ]?(?:day|week)\\s+)?(?:poc|pilot|prototype|discovery)\\b",
+        "\\bunpaid\\s+(?:poc|pilot|discovery)\\b"
+      ],
+      "excludePatterns": [],
+      "action": "PUSHBACK",
+      "rationale": "All discoveries are $18k fixed paid sprints (F-01); unpaid pilots had 12% close rate and crushed team utilization."
+    },
+    {
+      "id": "SCOPE_CREEP_SOW_GATE",
+      "name": "Unbilled SOW Scope-Creep Gate",
+      "severity": "high",
+      "category": "approval-gate",
+      "patterns": [
+        "\\b(?:add|include|bundle)\\b.{0,35}\\b(?:erp\\s+write-?back|out\\s+of\\s+scope|extra\\s+integration)\\b.{0,25}\\b(?:free|no\\s+extra|without\\s+change\\s+order)\\b"
+      ],
+      "excludePatterns": [],
+      "action": "BLOCK",
+      "rationale": "Vektor SOW v2.1 covers invoice extraction only (F-03); ERP write-back requires signed $14k Change Order."
+    },
+    {
+      "id": "STALE_RATE_CARD_GUARD",
+      "name": "Superseded Legacy Rate-Card Guard",
+      "severity": "medium",
+      "category": "bi-temporal",
+      "patterns": [
+        "\\$18k/mo\\s+retainer|legacy\\s+\\$18k|sow\\s+v1\\.0"
+      ],
+      "excludePatterns": [
+        "\\bdiscovery\\b"
+      ],
+      "action": "WARN_SUPERSEDED",
+      "rationale": "Legacy $18k/mo retainer (F-01a) was superseded 2026-11-01 by $32k/mo minimum floor (F-01)."
+    }
+  ]
+}

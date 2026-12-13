@@ -1,0 +1,37 @@
+name: HyperCortex Context CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  context-ci:
+    name: Adversarial Context CI, MCP E2E & Zero-PII Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run HyperCortex Context CI & Adversarial Suite
+        run: node bin/hypercortex.mjs test
+
+      - name: Run Guardrail, Bi-Temporal & L0 Token Budget Audit
+        run: node bin/hypercortex.mjs audit
+
+      - name: Run MCP E2E & CLI E2E Suites
+        run: |
+          node tests/mcp_e2e.test.mjs
+          node tests/cli_e2e.test.mjs
+
+      - name: Run Zero-PII & Secret Firewall Gate
+        run: node scripts/public_pii_gate.mjs

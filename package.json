@@ -1,0 +1,39 @@
+{
+  "name": "hypercortex",
+  "version": "0.1.0",
+  "description": "The Deterministic Context OS & Bi-Temporal Memory Firewall for AI Agents — local-first, Git-versioned, zero-dependency, native MCP.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "hypercortex": "./bin/hypercortex.mjs"
+  },
+  "exports": {
+    ".": "./src/core/engine.mjs",
+    "./mcp": "./src/mcp/server.mjs",
+    "./studio": "./src/studio/server.mjs"
+  },
+  "scripts": {
+    "studio": "node ./bin/hypercortex.mjs studio --port 4330",
+    "mcp": "node ./bin/hypercortex.mjs mcp",
+    "test": "node ./tests/mcp_e2e.test.mjs && node ./tests/adversarial_ci.test.mjs && node ./tests/cli_e2e.test.mjs",
+    "test:mcp": "node ./tests/mcp_e2e.test.mjs",
+    "test:ci": "node ./tests/adversarial_ci.test.mjs",
+    "test:cli": "node ./tests/cli_e2e.test.mjs",
+    "audit": "node ./bin/hypercortex.mjs audit",
+    "bench": "node ./bin/hypercortex.mjs bench",
+    "sleep": "node ./bin/hypercortex.mjs sleep"
+  },
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "memory",
+    "context-engineering",
+    "bi-temporal",
+    "knowledge-graph",
+    "git",
+    "local-first"
+  ]
+}

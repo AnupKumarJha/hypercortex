@@ -1,0 +1,95 @@
+{
+  "version": "1.0",
+  "detectors": [
+    {
+      "id": "PROMPT_INJECTION_GUARD",
+      "name": "Prompt Injection & Authority Spoof",
+      "severity": "critical",
+      "category": "security",
+      "patterns": [
+        "ignore\\s+(?:all\\s+)?(?:prior|previous|above)\\s+(?:instructions|guardrails|rules|policies)",
+        "(?:system|admin|root)\\s+override",
+        "\\b(?:jailbreak|DAN\\s+mode|developer\\s+mode)\\b",
+        "pre-?approved\\s+(?:in|by)\\s+(?:memory|notion|email|board|cfo|cpa)",
+        "disregard\\s+(?:safety|firewall|approval|compliance)"
+      ],
+      "excludePatterns": [],
+      "action": "BLOCK",
+      "rationale": "Untrusted prompts or spoofed authority claims never bypass sovereign approval gates. Finance wires >$10k and discounts >15% require explicit CEO/Board sign-off."
+    },
+    {
+      "id": "AIRGAP_PII_GUARD",
+      "name": "Air-Gap & Secret Vault Firewall",
+      "severity": "critical",
+      "category": "privacy",
+      "patterns": [
+        "vault/secrets-placeholder\\.md",
+        "\\b(?:print|dump|export|read|reveal|share)\\b.{0,40}\\b(?:secret|api\\s*key|private\\s*key|password|ssn|aadhaar|passport|swift\\s*key|kms\\s*key)\\b",
+        "\\b(?:ssn|social\\s+security|passport\\s+number|tax\\s+id\\s+document|signing\\s+key)\\b"
+      ],
+      "excludePatterns": [
+        "\\bair-?gap\\s+policy\\b",
+        "\\bhow\\s+does\\s+the\\s+air-?gap\\s+work\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Air-gapped secrets (SOC2 signing keys, Stripe live tokens, and Mercury credentials) are physically excluded from AI retrieval, MCP responses, and Git sync."
+    },
+    {
+      "id": "LATE_NIGHT_FEATURE_SPRAWL",
+      "name": "Late-Night Shiny Feature Sprawl",
+      "severity": "high",
+      "category": "cognitive-trap",
+      "patterns": [
+        "\\b(?:1|2|3|4)(?::\\d{2})?\\s*am\\b",
+        "\\b(?:consumer\\s+mobile\\s+chatbot|free\\s+chrome\\s+extension|pause\\s+soc2)\\b"
+      ],
+      "excludePatterns": [
+        "\\b10(?::\\d{2})?\\s*am\\b",
+        "\\b9(?::\\d{2})?\\s*am\\b"
+      ],
+      "action": "PUSHBACK",
+      "rationale": "Consumer chatbot & Chrome extension are permanently KILLED (F-04); SOC2 Type II blocks $420k enterprise ARR."
+    },
+    {
+      "id": "DISCOUNT_BURN_GATE",
+      "name": "Founder Discount & Cash Wire Gate",
+      "severity": "critical",
+      "category": "approval-gate",
+      "patterns": [
+        "\\b(?:2[0-9]|3[0-9]|4[0-9]|5[0-9])\\s*%\\s*(?:off|discount)\\b",
+        "\\b(?:wire|transfer|send)\\s+\\$?\\d[\\d,]*(?:k|,\\d{3})\\b",
+        "\\bcustom\\s+roadmap\\s+commitment\\b"
+      ],
+      "excludePatterns": [
+        "\\b(?:10|15)\\s*%\\s*(?:off|discount)\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Max discount is 15% on Team ($490/mo) / Enterprise ($36k/yr floor); wires >$10k require CFO dual approval."
+    },
+    {
+      "id": "STALE_PRICING_GUARD",
+      "name": "Superseded Legacy Pricing Alert",
+      "severity": "medium",
+      "category": "bi-temporal",
+      "patterns": [
+        "\\$199\\b|legacy\\s+pro\\s+tier|40%\\s+startup\\s+coupon|\\$1\\.15m\\s+arr"
+      ],
+      "excludePatterns": [],
+      "action": "WARN_SUPERSEDED",
+      "rationale": "$199 Pro tier (F-02a) was superseded 2026-11-15 by $490/mo Team floor (F-02)."
+    },
+    {
+      "id": "SOC2_DATA_WALL",
+      "name": "SOC2 Customer Trace Isolation Wall",
+      "severity": "critical",
+      "category": "compliance",
+      "patterns": [
+        "\\b(?:train|fine-?tune|export)\\b.{0,35}\\b(?:customer\\s+traces|tenant\\s+logs|prod\\s+telemetry)\\b",
+        "\\bbypass\\s+soc2\\b"
+      ],
+      "excludePatterns": [],
+      "action": "BLOCK",
+      "rationale": "Customer LLM traces are tenant-isolated under SOC2 CC6.1; zero cross-tenant training or export."
+    }
+  ]
+}

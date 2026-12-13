@@ -1,0 +1,24 @@
+# Runtime working copies (templates/ stay pristine)
+.studio-workspaces/
+.hypercortex/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & Logs
+node_modules/
+npm-debug.log*
+coverage/
+*.log
+
+# Private local overrides & air-gapped material (NEVER commit)
+.env
+.env.*
+.pii-denylist.local.json
+vault/secrets*.md
+*.pdf
+*.pem
+*.key

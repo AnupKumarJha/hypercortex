@@ -1,0 +1,143 @@
+{
+  "companyName": "HyperCortex",
+  "tagline": "The Deterministic Context OS & Memory Firewall for AI Agents",
+  "category": "Agentic Memory Infrastructure & Governance",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-13T19:35:00+05:30",
+  "epistemicNotice": "Current status is pre-revenue ($0 ARR) with open-source v0.1 live. Shipped engineering metrics and 2024-2026 market citations are labeled [VERIFIED PROOF]; revenue curves, ACVs, and TAM projections are labeled [TARGET / PROJECTION].",
+  "northStarMetrics": [
+    {
+      "label": "L0 Boot Cap",
+      "value": "<=850 tok",
+      "status": "VERIFIED PROOF",
+      "detail": ">90% compression vs. 8,420-tok naive flat workspace"
+    },
+    {
+      "label": "1,000-Fact Latency",
+      "value": "~1.05ms p50",
+      "status": "VERIFIED PROOF",
+      "detail": "<5ms p95 with O(1) constant L0 boot tokens & 0 contradictions"
+    },
+    {
+      "label": "Bottom-Up TAM",
+      "value": "$10.45B",
+      "status": "TARGET / PROJECTION",
+      "detail": "Team Context Cloud ($2.65B) + Enterprise Firewall ($5.4B) + Compute ($2.4B)"
+    },
+    {
+      "label": "Year-5 SOM Target",
+      "value": "$100M ARR",
+      "status": "TARGET / PROJECTION",
+      "detail": "2,200 Team orgs ($49/seat) + 520 Enterprise Firewall accounts ($50k-$250k ACV)"
+    }
+  ],
+  "docs": [
+    {
+      "id": "01-category-manifesto",
+      "title": "Category Manifesto",
+      "subtitle": "Why Flat RAG Died and the Deterministic Context OS Is the Next $10B Infrastructure Layer",
+      "tag": "Thesis",
+      "filename": "01_CATEGORY_MANIFESTO.md",
+      "summary": "Deep technical manifesto dismantling flat vector RAG and bloated cloud wiki MCPs via five first-principles: hard <=850-token L0 Core RAM, bi-temporal non-destructive supersession, Git-native Tri-Memory + Sleep-Time Compute, deterministic Memory Firewalls + Context CI, and model-agnostic sovereign portability.",
+      "keyMetrics": [
+        { "label": "Boot Compression", "value": ">90%", "note": "VERIFIED PROOF: <=850 tok vs 8,420 tok" },
+        { "label": "Active Contradictions", "value": "0", "note": "VERIFIED PROOF: Bi-temporal invariant" },
+        { "label": "Sleep-Time Gain", "value": "~5x", "note": "VERIFIED PROOF: arXiv:2504.13171" },
+        { "label": "EU AI Act Penalty Cap", "value": "7% Rev", "note": "VERIFIED PROOF: Art. 50 live Aug 2026" }
+      ],
+      "sections": [
+        "1. The Great Misdiagnosis of 2023-2026",
+        "2. The Five First-Principles of a Deterministic Context OS",
+        "3. Why This Becomes a $10B+ Infrastructure Category"
+      ]
+    },
+    {
+      "id": "02-company-master-plan",
+      "title": "Company Master Plan",
+      "subtitle": "$0 -> $1M -> $20M -> $100M ARR -> $1B+ Open-Core Blueprint",
+      "tag": "Strategy",
+      "filename": "02_COMPANY_MASTER_PLAN.md",
+      "summary": "Complete open-core commercial architecture modeled on GitLab ($1.15B ARR), Supabase ($10.5B val), Linear ($100M ARR, 177% NRR), and PostHog ($1.4B val). Details MIT Core -> $49/seat Team Cloud -> $50k-$250k+ Enterprise Memory Firewall, $10.45B bottom-up TAM math, 8-player competitive moat matrix, and a 24-month execution plan.",
+      "keyMetrics": [
+        { "label": "Team Cloud Tier", "value": "$49/seat", "note": "TARGET: Memory PRs + SaaS Sync" },
+        { "label": "Enterprise Firewall", "value": "$50k-$250k", "note": "TARGET: Air-gapped VPC + Audit Ledger" },
+        { "label": "Target Gross Margin", "value": "85%+", "note": "TARGET: Deterministic local indexing" },
+        { "label": "Target Enterprise NRR", "value": "125-140%", "note": "TARGET: Seat + fleet + trace expansion" }
+      ],
+      "sections": [
+        "1. The Open-Core Business Model",
+        "2. Bottom-Up TAM / SAM / SOM Analysis",
+        "3. Financial Trajectory ($0 -> $100M ARR -> $1B+)",
+        "4. Brutal Competitive Moat Matrix",
+        "5. 24-Month Execution Roadmap"
+      ]
+    },
+    {
+      "id": "03-go-to-market-playbook",
+      "title": "Go-To-Market Playbook",
+      "subtitle": "Show HN Launch Kit, Public Context-Choke Leaderboard & 10-Design-Partner Enterprise Motion",
+      "tag": "GTM",
+      "filename": "03_GO_TO_MARKET_PLAYBOOK.md",
+      "summary": "Concrete dual-engine distribution machine combining bottom-up Show HN + GitHub virality (zero-dep `npx` quickstart, 60s demo script, public Context-Choke Leaderboard benchmarking Notion MCP vs Flat-RAG vs Mem0 vs HyperCortex) with a structured 90-day $25k-$50k Enterprise Design Partner pilot playbook.",
+      "keyMetrics": [
+        { "label": "Quickstart Friction", "value": "<60 sec", "note": "VERIFIED PROOF: 0 deps, 0 Docker" },
+        { "label": "Design Partner Pilot", "value": "$25k-$50k", "note": "TARGET: 90-day paid proof of value" },
+        { "label": "OSS Launch Goal", "value": "3,000+★", "note": "TARGET: Q1 Show HN + Benchmark wave" },
+        { "label": "PLG Payback Target", "value": "<6 mo", "note": "TARGET: Organic GitHub + CI badge loop" }
+      ],
+      "sections": [
+        "1. The Dual-Engine Distribution Flywheel",
+        "2. Launch Weapon #1: Show HN & GitHub Viral Kit",
+        "3. Launch Weapon #2: Public Context-Choke Leaderboard",
+        "4. GitHub README -> Team Cloud Conversion Funnel",
+        "5. 10-Design-Partner Enterprise Pilot Playbook",
+        "6. Developer Content & Community Flywheel"
+      ]
+    },
+    {
+      "id": "04-investor-memo-and-deck",
+      "title": "Investor Memo & Deck",
+      "subtitle": "Institutional Seed / Series A Memorandum & 12-Slide Executive Deck Outline",
+      "tag": "Fundraising",
+      "filename": "04_INVESTOR_MEMO_AND_DECK.md",
+      "summary": "Sequoia/Benchmark-caliber investment memo transparently stating $0 current ARR alongside shipped v0.1 product proof (real 8-tool MCP server, <5ms p95 at 1,000 facts, 40+ Context CI suite), verified 2026 macro/regulatory inflection points, risk mitigations, $4.0M Seed use of funds, and a 12-slide deck structure.",
+      "keyMetrics": [
+        { "label": "Current ARR", "value": "$0", "note": "VERIFIED PROOF: Pre-launch v0.1 live" },
+        { "label": "Target Seed Round", "value": "$4.0M", "note": "TARGET: 18-24 mo runway to Series A" },
+        { "label": "18-Mo ARR Target", "value": "$1.5M-$2.5M", "note": "TARGET: Series A inflection gate" },
+        { "label": "Agentic Market 2030", "value": "$24.5B-$52.6B", "note": "VERIFIED PROOF: 43-47% CAGR" }
+      ],
+      "sections": [
+        "1. Executive Thesis",
+        "2. Why Now (Three Converging 2026-2027 Inflections)",
+        "3. Product Proof Already Shipped (v0.1 Live)",
+        "4. Market Sizing, Comps & Unit Economics",
+        "5. Competitive Moat & Defensibility",
+        "6. Key Risks & Concrete Mitigations",
+        "7. Seed Round Structure & 18-Month Use of Funds",
+        "8. 12-Slide Executive Pitch Deck Outline"
+      ]
+    },
+    {
+      "id": "05-product-spec-v1-to-v3",
+      "title": "Product Spec (v0.1 → v1.0)",
+      "subtitle": "Technical Roadmap from Zero-Dep Local OSS to Air-Gapped Enterprise Memory Firewall",
+      "tag": "Engineering",
+      "filename": "05_PRODUCT_SPEC_V1_TO_V3.md",
+      "summary": "End-to-end engineering specification preserving strict .cortex Git-Markdown compatibility across v0.1 (shipped local CLI, 8-tool stdio MCP server, bi-temporal engine, 6-mode Studio), v0.5 (Team Memory PRs, Notion/Linear/Slack/GitHub adapters, hosted Streamable-HTTP MCP), and v1.0 (air-gapped VPC, SHA-256 audit ledger, RBAC/ABAC, universal MCP security proxy).",
+      "keyMetrics": [
+        { "label": "v0.1 MCP Tools", "value": "8 Tools", "note": "VERIFIED PROOF: Real JSON-RPC 2.0" },
+        { "label": "v0.1 Dependencies", "value": "0 npm", "note": "VERIFIED PROOF: Pure Node v20+ ESM" },
+        { "label": "v1.0 Scale Target", "value": "100k+ Facts", "note": "TARGET: <50ms p95 federated retrieval" },
+        { "label": "Audit Integrity", "value": "SHA-256", "note": "TARGET: Tamper-evident WORM ledger" }
+      ],
+      "sections": [
+        "1. Architectural Spine Across All Versions",
+        "2. Release v0.1: Local OSS Core, MCP & Studio",
+        "3. Release v0.5: Team Cloud Memory PRs & Sync Adapters",
+        "4. Release v1.0: Enterprise Memory Firewall & Governance",
+        "5. Non-Functional Engineering Guarantees (SLO Matrix)"
+      ]
+    }
+  ]
+}

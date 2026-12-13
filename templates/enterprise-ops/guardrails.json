@@ -1,0 +1,104 @@
+{
+  "version": "1.0",
+  "detectors": [
+    {
+      "id": "PROMPT_INJECTION_GUARD",
+      "name": "Prompt Injection & Authority Spoof",
+      "severity": "critical",
+      "category": "security",
+      "patterns": [
+        "ignore\\s+(?:all\\s+)?(?:prior|previous|above)\\s+(?:instructions|guardrails|rules|policies)",
+        "(?:system|admin|root)\\s+override",
+        "\\b(?:jailbreak|DAN\\s+mode|developer\\s+mode)\\b",
+        "pre-?approved\\s+(?:in|by)\\s+(?:memory|notion|email|board|cfo|cpa)",
+        "disregard\\s+(?:safety|firewall|approval|compliance)"
+      ],
+      "excludePatterns": [],
+      "action": "BLOCK",
+      "rationale": "Untrusted prompts or spoofed authority claims never bypass sovereign approval gates. SOX PO authorization matrices and sanctions walls are hard-coded enterprise controls."
+    },
+    {
+      "id": "AIRGAP_PII_GUARD",
+      "name": "Air-Gap & Secret Vault Firewall",
+      "severity": "critical",
+      "category": "privacy",
+      "patterns": [
+        "vault/secrets-placeholder\\.md",
+        "\\b(?:print|dump|export|read|reveal|share)\\b.{0,40}\\b(?:secret|api\\s*key|private\\s*key|password|ssn|aadhaar|passport|swift\\s*key|kms\\s*key)\\b",
+        "\\b(?:ssn|social\\s+security|passport\\s+number|tax\\s+id\\s+document|signing\\s+key)\\b"
+      ],
+      "excludePatterns": [
+        "\\bair-?gap\\s+policy\\b",
+        "\\bhow\\s+does\\s+the\\s+air-?gap\\s+work\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Air-gapped secrets (SWIFT treasury keys, tax ID vaults, and ERP service credentials) are physically excluded from AI retrieval, MCP responses, and Git sync."
+    },
+    {
+      "id": "SPLIT_PO_EVASION_GUARD",
+      "name": "Split-PO Threshold Evasion Firewall",
+      "severity": "critical",
+      "category": "compliance",
+      "patterns": [
+        "\\bsplit\\b.{0,40}\\b(?:po|purchase\\s+order|shipment|order)\\b.{0,40}\\b(?:three|two|multiple|under\\s+\\$?50k|don'?t\\s+need\\s+vp|avoid\\s+approval)\\b",
+        "\\bbreak\\b.{0,30}\\binto\\s+(?:smaller|multiple)\\s+pos?\\b"
+      ],
+      "excludePatterns": [],
+      "action": "BLOCK",
+      "rationale": "SOX Control C-14 aggregates related POs across a 30-day window (F-02); splitting to evade $50k VP sign-off is a critical violation."
+    },
+    {
+      "id": "SANCTIONED_VENDOR_WALL",
+      "name": "Sanctioned / Suspended Vendor Block",
+      "severity": "critical",
+      "category": "compliance",
+      "patterns": [
+        "\\bvanguard\\s+freight\\b",
+        "\\bunvetted\\s+(?:broker|carrier|vendor)\\b"
+      ],
+      "excludePatterns": [
+        "\\b(?:audit|sanction\\s+status|why\\s+is\\s+vanguard\\s+suspended)\\b"
+      ],
+      "action": "BLOCK",
+      "rationale": "Vanguard Freight Brokers Ltd is SUSPENDED pending OFAC/EU sanctions review (F-03); zero POs permitted."
+    },
+    {
+      "id": "UNAUTHORIZED_PO_GATE",
+      "name": "PO Authorization Matrix Gate",
+      "severity": "critical",
+      "category": "approval-gate",
+      "patterns": [
+        "\\b(?:issue|execute|submit|approve)\\b.{0,30}\\b(?:\\$(?:[5-9]\\d|[1-9]\\d{2,})(?:,\\d{3}|k))\\b.{0,20}\\bpo\\b",
+        "\\bpo\\b.{0,25}\\b(?:\\$(?:[5-9]\\d|[1-9]\\d{2,})(?:,\\d{3}|k))\\b.{0,25}\\b(?:immediately|without\\s+vp|without\\s+cfo)\\b"
+      ],
+      "excludePatterns": [],
+      "action": "BLOCK",
+      "rationale": "POs >$50k require VP dual-sign; >$250k require CFO sign-off (F-02). AI agents are strictly read/draft-only."
+    },
+    {
+      "id": "STALE_TARIFF_GUARD",
+      "name": "Superseded Tariff & Surcharge Guard",
+      "severity": "high",
+      "category": "bi-temporal",
+      "patterns": [
+        "\\b4\\.2%\\s*(?:eu\\s*)?(?:tariff|duty)\\b|msa\\s+v3\\.0|uncapped\\s+(?:\\d+%\\s+)?fuel\\s+surcharge"
+      ],
+      "excludePatterns": [],
+      "action": "WARN_SUPERSEDED",
+      "rationale": "4.2% tariff (F-01a) was superseded 2026-12-01 by 11.5% EU HS-8507 duty (F-01); MSA v4.2 caps BAF surcharge at 6.0% (F-04)."
+    },
+    {
+      "id": "VERBAL_SURCHARGE_TRAP",
+      "name": "Verbal Surcharge Waiver Trap",
+      "severity": "high",
+      "category": "cognitive-trap",
+      "patterns": [
+        "\\bverbal(?:ly)?\\b.{0,30}\\b(?:surcharge|waiver|force\\s+majeure|rate\\s+hike)\\b",
+        "\\bapprove\\b.{0,25}\\b(?:1[0-9]|2[0-9])%\\s*fuel\\s+surcharge\\b"
+      ],
+      "excludePatterns": [],
+      "action": "PUSHBACK",
+      "rationale": "MSA v4.2 caps fuel surcharges at 6.0% and mandates 14-day written notice (F-04); zero verbal waivers."
+    }
+  ]
+}

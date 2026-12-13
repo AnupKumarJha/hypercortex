@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperCortex Studio — Deterministic Context OS &amp; Memory Firewall</title>
+  <meta name="description" content="Open-source local-first, Git-versioned Bi-Temporal Context OS & MCP Memory Firewall for AI Agents." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f1e1c'/%3E%3Cpath d='M9 8h3.5v6.4h7V8H23v16h-3.5v-6.6h-7V24H9V8z' fill='%23ffffff'/%3E%3Ccircle cx='25' cy='7' r='2.6' fill='%234db886'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('hypercortex-studio-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="studio-shell">
+    <!-- Left Collapsible Sidebar (268px) -->
+    <aside id="sidebar" class="sidebar" aria-label="HyperCortex navigation">
+      <div class="sidebar-header">
+        <div class="workspace-identity">
+          <div class="workspace-mark" aria-hidden="true">H</div>
+          <div class="workspace-meta">
+            <div class="workspace-title">HyperCortex</div>
+            <div class="workspace-safety-badge" title="100% local-first Git-versioned vaults + stdio MCP server">
+              <span class="safety-dot" aria-hidden="true"></span>
+              <span>v0.1 · Local Git + MCP</span>
+            </div>
+          </div>
+        </div>
+        <button id="sidebar-collapse-btn" class="icon-btn" type="button" title="Collapse sidebar (⌘\)" aria-label="Collapse sidebar">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2.5" width="12" height="11" rx="2" />
+            <line x1="6" y1="2.5" x2="6" y2="13.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 6 Studio Modes -->
+      <nav class="studio-modes" aria-label="Studio modes">
+        <div class="nav-section-label">Context OS Studio</div>
+        <button class="mode-nav-item active" data-mode="workspace" type="button">
+          <svg class="nav-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 2.5h7l3 3v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z" />
+            <path d="M9.5 2.5v3.5H13" />
+            <line x1="5" y1="8.5" x2="10.5" y2="8.5" />
+            <line x1="5" y1="11" x2="8.5" y2="11" />
+          </svg>
+          <span>Workspace</span>
+        </button>
+        <button class="mode-nav-item" data-mode="bitemporal" type="button">
+          <svg class="nav-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="4" cy="4" r="1.6" />
+            <circle cx="12" cy="4" r="1.6" />
+            <circle cx="8" cy="12" r="1.6" />
+            <path d="M5.5 4.5h5M4.8 5.4l2.4 5.2M11.2 5.4l-2.4 5.2" />
+          </svg>
+          <span>Bi-Temporal Fact Lab</span>
+          <span class="mode-pill-tag" id="sidebar-facts-tag">LIVE</span>
+        </button>
+        <button class="mode-nav-item" data-mode="simulator" type="button">
+          <svg class="nav-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="4 3 13 8 4 13 4 3" />
+          </svg>
+          <span>Choke Simulator</span>
+        </button>
+        <button class="mode-nav-item" data-mode="mcp" type="button">
+          <svg class="nav-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="12" height="10" rx="2" />
+            <path d="M5 7l2 1.5L5 10M8.5 10H11" />
+          </svg>
+          <span>MCP &amp; Agent Connect</span>
+        </button>
+        <button class="mode-nav-item" data-mode="ci" type="button">
+          <svg class="nav-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2l5 2.2v3.8c0 3.1-2.1 5.3-5 6.2-2.9-.9-5-3.1-5-6.2V4.2L8 2z" />
+            <path d="M5.8 8.2l1.5 1.5 3-3" />
+          </svg>
+          <span>Context CI &amp; Scale</span>
+        </button>
+        <button class="mode-nav-item" data-mode="company" type="button">
+          <svg class="nav-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 13.5V9.5M6 13.5V6M9.5 13.5V7.5M13 13.5V3" />
+          </svg>
+          <span>Company Blueprint</span>
+          <span class="mode-pill-tag">$1B</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Active Vault Page Tree -->
+      <div class="sidebar-tree-wrap">
+        <div class="sidebar-tree-header">
+          <span class="nav-section-label" id="sidebar-vault-label">Vault Pages</span>
+          <span class="sidebar-page-count tabular" id="sidebar-page-count">0</span>
+        </div>
+        <div id="sidebar-tabs" class="sidebar-tabs" role="tablist" aria-label="Vault sections"></div>
+        <div id="sidebar-tree" class="sidebar-tree" role="tree" aria-label="Vault pages">
+          <div class="skeleton-stack">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line short"></div>
+            <div class="skeleton-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button id="sidebar-search-btn" class="sidebar-quick-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7" cy="7" r="4.5" />
+            <line x1="10.5" y1="10.5" x2="14" y2="14" />
+          </svg>
+          <span>Quick Find</span>
+          <kbd class="kbd-chip">⌘K</kbd>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Main Frame -->
+    <div class="studio-main">
+      <!-- Slim 44px Topbar -->
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <button id="sidebar-expand-btn" class="icon-btn hidden" type="button" title="Expand sidebar (⌘\)" aria-label="Expand sidebar">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2.5" width="12" height="11" rx="2" />
+              <line x1="6" y1="2.5" x2="6" y2="13.5" />
+            </svg>
+          </button>
+          <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb">
+            <span class="crumb-current">HyperCortex</span>
+          </nav>
+        </div>
+
+        <div class="topbar-center">
+          <!-- 4 Zero-PII Starter Vault Switcher -->
+          <div id="vault-switcher" class="version-switcher" role="tablist" aria-label="Starter vault persona"></div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Signature L0 Core RAM Pill -->
+          <button id="budget-pill" class="budget-pill state-razor" type="button" title="L0 Core RAM token budget & conflict status — click to open Bi-Temporal Fact Lab">
+            <span class="budget-meter-track" aria-hidden="true">
+              <span id="budget-meter-fill" class="budget-meter-fill"></span>
+            </span>
+            <span id="budget-pill-text" class="budget-pill-text tabular">L0 — tok</span>
+            <span id="budget-pill-delta" class="budget-pill-delta tabular">0 conflicts</span>
+          </button>
+
+          <!-- Command Palette Trigger -->
+          <button id="topbar-search-btn" class="topbar-action-btn" type="button" title="Quick search across pages, vaults, MCP tools & modes (⌘K)">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7" cy="7" r="4.5" />
+              <line x1="10.5" y1="10.5" x2="14" y2="14" />
+            </svg>
+            <kbd class="kbd-chip">⌘K</kbd>
+          </button>
+
+          <!-- Light / Dark Theme Toggle -->
+          <button id="theme-toggle-btn" class="icon-btn" type="button" title="Toggle Warm Paper / Obsidian Dark theme" aria-label="Toggle color theme">
+            <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="8" r="3" />
+              <path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M12.6 3.4l-.9.9M4.3 11.7l-.9.9" />
+            </svg>
+            <svg id="theme-icon-moon" class="hidden" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Mode Scroll Canvas -->
+      <main id="main-canvas" class="main-canvas" tabindex="-1">
+        <div class="loading-center">
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <span>Connecting to HyperCortex Studio…</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Live Markdown Editor Drawer (Auto Git Commit) -->
+  <div id="editor-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <section id="editor-drawer" class="editor-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="editor-drawer-title">
+    <header class="editor-drawer-header">
+      <div class="editor-header-left">
+        <span id="editor-drawer-icon" class="editor-page-icon"></span>
+        <div>
+          <h2 id="editor-drawer-title" class="editor-title">Edit Page</h2>
+          <div id="editor-drawer-subtitle" class="editor-subtitle">Saves to local working vault &amp; auto-commits to Git</div>
+        </div>
+      </div>
+      <div class="editor-header-right">
+        <div id="editor-token-delta" class="editor-token-delta tabular">0 tok</div>
+        <button id="editor-preview-toggle" class="btn btn-ghost btn-sm" type="button">Split Preview</button>
+        <button id="editor-cancel-btn" class="btn btn-ghost btn-sm" type="button">Cancel</button>
+        <button id="editor-save-btn" class="btn btn-primary btn-sm" type="button">
+          <span>Save &amp; Commit</span>
+          <kbd class="kbd-chip kbd-on-primary">⌘S</kbd>
+        </button>
+      </div>
+    </header>
+    <div id="editor-body" class="editor-body">
+      <div class="editor-pane-source">
+        <label for="editor-textarea" class="sr-only">Page Markdown content</label>
+        <textarea id="editor-textarea" class="editor-textarea" spellcheck="false" placeholder="Write Markdown..."></textarea>
+      </div>
+      <div id="editor-pane-preview" class="editor-pane-preview hidden">
+        <div class="editor-preview-label">Live Notion Preview</div>
+        <div id="editor-preview-content" class="notion-prose"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Command Palette (⌘K) — Instant Zero-Animation Overlay -->
+  <div id="palette-backdrop" class="palette-backdrop hidden" aria-hidden="true">
+    <div id="palette-dialog" class="palette-dialog" role="dialog" aria-modal="true" aria-label="Quick search command palette">
+      <div class="palette-input-row">
+        <svg class="palette-search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="7" cy="7" r="4.5" />
+          <line x1="10.5" y1="10.5" x2="14" y2="14" />
+        </svg>
+        <input id="palette-input" class="palette-input" type="text" autocomplete="off" placeholder="Search pages, vaults, MCP tools, CI, or company docs…" aria-label="Search HyperCortex" />
+        <kbd class="kbd-chip">ESC</kbd>
+      </div>
+      <div id="palette-results" class="palette-results" role="listbox"></div>
+      <div class="palette-footer">
+        <span><kbd class="kbd-chip">↑↓</kbd> Navigate</span>
+        <span><kbd class="kbd-chip">↵</kbd> Open</span>
+        <span><kbd class="kbd-chip">ESC</kbd> Close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
