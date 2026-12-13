@@ -1,0 +1,7 @@
+node_modules/
+.remotion/
+tmp/
+out/
+*.wav
+*.mp4
+*.png

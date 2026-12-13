@@ -17,6 +17,7 @@
 
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -36,6 +37,7 @@ import {
   getGitBranch,
   getGitDiff,
   getGitLog,
+  hasGitBinary,
   initGitRepo,
 } from "../core/git_store.mjs";
 import { auditVaultDirectory, scanTextForSecrets } from "../core/pii_firewall.mjs";
@@ -46,9 +48,20 @@ import { runAdversarialCiSuite } from "../../tests/adversarial_ci.test.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, "..", "..");
 export const TEMPLATES_DIR = path.join(REPO_ROOT, "templates");
-export const WORKSPACES_DIR = path.join(REPO_ROOT, ".studio-workspaces");
 export const PUBLIC_DIR = path.join(__dirname, "public");
 export const COMPANY_DIR = path.join(REPO_ROOT, "company");
+
+export function getWorkspacesDir() {
+  if (process.env.HYPERCORTEX_WORKSPACES_DIR) {
+    return path.resolve(process.env.HYPERCORTEX_WORKSPACES_DIR);
+  }
+  if (process.env.VERCEL === "1") {
+    return path.join(os.tmpdir(), "hypercortex-workspaces");
+  }
+  return path.join(REPO_ROOT, ".studio-workspaces");
+}
+
+export const WORKSPACES_DIR = getWorkspacesDir();
 
 const HOST = "127.0.0.1";
 const DEFAULT_PORT = Number.parseInt(process.env.PORT || "4330", 10) || 4330;
@@ -87,6 +100,33 @@ function sendJson(res, statusCode, payload) {
 }
 
 function readJsonBody(req) {
+  // Vercel serverless runtime may pre-parse req.body before invoking the handler
+  if (req.body !== undefined) {
+    if (typeof req.body === "string") {
+      const trimmed = req.body.trim();
+      if (!trimmed) return Promise.resolve({});
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+          const err = new Error("Request body must be a JSON object");
+          err.statusCode = 400;
+          return Promise.reject(err);
+        }
+        return Promise.resolve(parsed);
+      } catch {
+        const err = new Error("Invalid JSON request body");
+        err.statusCode = 400;
+        return Promise.reject(err);
+      }
+    }
+    if (req.body === null || typeof req.body !== "object" || Array.isArray(req.body)) {
+      const err = new Error("Request body must be a JSON object");
+      err.statusCode = 400;
+      return Promise.reject(err);
+    }
+    return Promise.resolve(req.body);
+  }
+
   return new Promise((resolve, reject) => {
     let totalBytes = 0;
     let aborted = false;
@@ -180,7 +220,7 @@ export function ensureWorkingVault(templateId, customVault = null) {
     throw err;
   }
 
-  const workDir = path.join(WORKSPACES_DIR, safeSlug);
+  const workDir = path.join(getWorkspacesDir(), safeSlug);
   if (!fs.existsSync(path.join(workDir, "cortex.config.json"))) {
     copyDirClean(templateSrc, workDir);
   }
@@ -311,9 +351,12 @@ async function handleApi(req, res, urlObj, { customVault = null, port = DEFAULT_
     sendJson(res, 200, {
       ok: true,
       service: "hypercortex-studio",
+      packageName: "hypercortex-os",
       version: "0.1.0",
       host: HOST,
       port,
+      runtime: process.env.VERCEL === "1" ? "vercel-serverless" : "local-node",
+      gitMode: hasGitBinary() ? "native-git" : "serverless-mem-ledger",
       mode: "local-oss",
       liveNotionWrites: false,
       templatesLoaded: slugs.length,
@@ -559,9 +602,10 @@ async function handleApi(req, res, urlObj, { customVault = null, port = DEFAULT_
   if (req.method === "POST" && pathname === "/api/ci/run") {
     const report = await runAdversarialCiSuite({ silent: true });
     cachedCiReport = report;
-    fs.mkdirSync(WORKSPACES_DIR, { recursive: true });
+    const wsDir = getWorkspacesDir();
+    fs.mkdirSync(wsDir, { recursive: true });
     fs.writeFileSync(
-      path.join(WORKSPACES_DIR, "ci_report.json"),
+      path.join(wsDir, "ci_report.json"),
       `${JSON.stringify(report, null, 2)}\n`,
       "utf8"
     );
@@ -570,8 +614,9 @@ async function handleApi(req, res, urlObj, { customVault = null, port = DEFAULT_
   }
 
   if (req.method === "GET" && pathname === "/api/ci/report") {
+    const wsDir = getWorkspacesDir();
     if (!cachedCiReport) {
-      const diskPath = path.join(WORKSPACES_DIR, "ci_report.json");
+      const diskPath = path.join(wsDir, "ci_report.json");
       if (fs.existsSync(diskPath)) {
         try {
           cachedCiReport = JSON.parse(fs.readFileSync(diskPath, "utf8"));
@@ -582,9 +627,9 @@ async function handleApi(req, res, urlObj, { customVault = null, port = DEFAULT_
     }
     if (!cachedCiReport) {
       cachedCiReport = await runAdversarialCiSuite({ silent: true });
-      fs.mkdirSync(WORKSPACES_DIR, { recursive: true });
+      fs.mkdirSync(wsDir, { recursive: true });
       fs.writeFileSync(
-        path.join(WORKSPACES_DIR, "ci_report.json"),
+        path.join(wsDir, "ci_report.json"),
         `${JSON.stringify(cachedCiReport, null, 2)}\n`,
         "utf8"
       );
@@ -650,6 +695,48 @@ function serveStatic(req, res, urlObj) {
   });
   if (req.method === "HEAD") res.end();
   else res.end(content);
+}
+
+/**
+ * Exported API dispatcher shared by local Studio server AND Vercel serverless api/index.mjs.
+ */
+export async function handleStudioApiRequest(req, res, urlObj, opts = {}) {
+  try {
+    await handleApi(req, res, urlObj, opts);
+  } catch (err) {
+    const status =
+      err?.statusCode ||
+      (/Unsafe|Invalid|Missing|rejected/i.test(err?.message || "") ? 400 : 500);
+    sendJson(res, status, {
+      ok: false,
+      error: err?.message || "Internal Studio server error",
+    });
+  }
+}
+
+/**
+ * Serves src/studio/public/index.html rewritten cleanly for mounted subpaths (e.g. /studio on Vercel)
+ * so Studio's /styles.css and /app.js never collide with the landing site's root assets.
+ */
+export function serveStudioHtmlForSubpath(res, basePath = "/studio") {
+  const indexPath = path.join(PUBLIC_DIR, "index.html");
+  if (!fs.existsSync(indexPath)) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("HyperCortex Studio index.html not found");
+    return;
+  }
+  const cleanBase = String(basePath || "/studio").replace(/\/+$/, "");
+  const html = fs
+    .readFileSync(indexPath, "utf8")
+    .replace('href="/styles.css"', `href="${cleanBase}/styles.css"`)
+    .replace('src="/app.js"', `src="${cleanBase}/app.js"`);
+  const buf = Buffer.from(html, "utf8");
+  res.writeHead(200, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Length": buf.length,
+    "Cache-Control": "no-cache",
+  });
+  res.end(buf);
 }
 
 export function createStudioServer({ port = DEFAULT_PORT, customVault = null } = {}) {

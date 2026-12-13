@@ -1,6 +1,10 @@
-# Runtime working copies (templates/ stay pristine)
+# Runtime working copies & build outputs (templates/ stay pristine)
 .studio-workspaces/
 .hypercortex/
+.vercel/
+video/node_modules/
+video/.remotion/
+video/out/
 
 # OS & Editor
 .DS_Store
@@ -13,6 +17,9 @@ node_modules/
 npm-debug.log*
 coverage/
 *.log
+
+# Raw audio intermediates (final muxed media/hypercortex-launch-web.mp4 is tracked)
+*.wav
 
 # Private local overrides & air-gapped material (NEVER commit)
 .env

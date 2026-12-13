@@ -6,12 +6,57 @@
  */
 
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
 const SAFE_REF_RE = /^[a-zA-Z0-9._/@~^][a-zA-Z0-9._/@~^-]*$/;
 const SAFE_ID_RE = /^[a-zA-Z0-9._-]+$/;
 const MAX_DIFF_CHARS = 240_000;
+const MEM_LEDGER_FILE = ".cortex-mem-git.json";
+
+let cachedHasGit = null;
+
+/**
+ * Detects whether a usable `git` binary exists on PATH.
+ * Uses real `git` locally; falls back cleanly to deterministic in-tmp ledger on serverless runtimes.
+ */
+export function hasGitBinary() {
+  if (process.env.HYPERCORTEX_NO_GIT === "1") return false;
+  if (cachedHasGit !== null) return cachedHasGit;
+  try {
+    execFileSync("git", ["--version"], { stdio: ["ignore", "pipe", "pipe"] });
+    cachedHasGit = true;
+  } catch {
+    cachedHasGit = false;
+  }
+  return cachedHasGit;
+}
+
+function memLedgerPath(dir) {
+  return path.join(dir, MEM_LEDGER_FILE);
+}
+
+function readMemLedger(dir) {
+  const p = memLedgerPath(dir);
+  if (!fs.existsSync(p)) return { branch: "main", commits: [], tags: [] };
+  try {
+    return JSON.parse(fs.readFileSync(p, "utf8"));
+  } catch {
+    return { branch: "main", commits: [], tags: [] };
+  }
+}
+
+function writeMemLedger(dir, ledger) {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(memLedgerPath(dir), `${JSON.stringify(ledger, null, 2)}\n`, "utf8");
+}
+
+function makeMemHash(seed) {
+  const digest = crypto.createHash("sha256").update(seed).digest("hex");
+  const shortHash = `mem-${digest.slice(0, 7)}`;
+  return { hash: `mem-${digest.slice(0, 36)}`, shortHash };
+}
 
 export function assertSafeRef(ref, label = "ref") {
   if (typeof ref !== "string" || !ref.trim() || ref.length > 128) {
@@ -89,6 +134,7 @@ function commitIdentityArgs(cwd) {
 
 export function isGitRepo(dir) {
   if (!dir || !fs.existsSync(dir)) return false;
+  if (!hasGitBinary()) return fs.existsSync(memLedgerPath(dir));
   try {
     const res = runGit(dir, ["rev-parse", "--is-inside-work-tree"]);
     return res.stdout.trim() === "true";
@@ -98,6 +144,7 @@ export function isGitRepo(dir) {
 }
 
 export function getGitBranch(dir) {
+  if (!hasGitBinary()) return readMemLedger(dir).branch || "main";
   if (!isGitRepo(dir)) return "uninitialized";
   try {
     return runGit(dir, ["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim() || "HEAD";
@@ -107,6 +154,11 @@ export function getGitBranch(dir) {
 }
 
 export function getHeadCommit(dir) {
+  if (!hasGitBinary()) {
+    const ledger = readMemLedger(dir);
+    const latest = ledger.commits[0];
+    return latest ? { hash: latest.hash, shortHash: latest.shortHash } : { hash: null, shortHash: null };
+  }
   if (!isGitRepo(dir)) return { hash: null, shortHash: null };
   try {
     const out = runGit(dir, ["rev-parse", "HEAD", "--short", "HEAD"]).stdout.trim().split("\n");
@@ -118,6 +170,12 @@ export function getHeadCommit(dir) {
 
 export function isValidGitRef(dir, ref) {
   if (!isGitRepo(dir)) return false;
+  if (!hasGitBinary()) {
+    const safe = assertSafeRef(ref);
+    if (safe === "HEAD" || safe === "main") return true;
+    const ledger = readMemLedger(dir);
+    return ledger.commits.some((c) => c.hash === safe || c.shortHash === safe);
+  }
   try {
     const safe = assertSafeRef(ref);
     runGit(dir, ["rev-parse", "--verify", "--quiet", `${safe}^{commit}`]);
@@ -132,6 +190,26 @@ export function isValidGitRef(dir, ref) {
  */
 export function initGitRepo(dir, { initialMessage = "chore(cortex): initialize HyperCortex vault" } = {}) {
   fs.mkdirSync(dir, { recursive: true });
+  if (!hasGitBinary()) {
+    const ledger = readMemLedger(dir);
+    if (ledger.commits.length > 0) {
+      return { initialized: false, hash: ledger.commits[0].hash, shortHash: ledger.commits[0].shortHash };
+    }
+    const now = new Date().toISOString();
+    const { hash, shortHash } = makeMemHash(`${dir}|${initialMessage}|${now}|0`);
+    ledger.commits.unshift({
+      hash,
+      shortHash,
+      date: now,
+      subject: initialMessage,
+      refs: ["HEAD -> main"],
+      author: "HyperCortex Serverless",
+      files: [],
+    });
+    writeMemLedger(dir, ledger);
+    return { initialized: true, hash, shortHash };
+  }
+
   // Check specifically for local .git so we don't accidentally inherit a parent repo
   const dotGit = path.join(dir, ".git");
   if (!fs.existsSync(dotGit)) {
@@ -161,6 +239,46 @@ export function initGitRepo(dir, { initialMessage = "chore(cortex): initialize H
  * Stages only the specified relative file paths inside dir and creates an atomic Git commit.
  */
 export function commitFiles(dir, relPaths, message) {
+  const normalized = (Array.isArray(relPaths) ? relPaths : [relPaths])
+    .filter((p) => typeof p === "string" && p.trim())
+    .map((p) => p.replaceAll("\\", "/"))
+    .filter((p) => !p.startsWith("/") && !p.includes("..") && fs.existsSync(path.join(dir, p)));
+
+  if (!hasGitBinary()) {
+    const ledger = readMemLedger(dir);
+    const subject = String(message || "chore(cortex): update vault")
+      .replace(/[\r\n]+/g, " ")
+      .trim()
+      .slice(0, 120);
+    const now = new Date().toISOString();
+    const contentFingerprints = normalized.map((rp) =>
+      `${rp}:${fs.readFileSync(path.join(dir, rp), "utf8").length}`
+    );
+    const { hash, shortHash } = makeMemHash(
+      `${dir}|${subject}|${now}|${contentFingerprints.join(",")}|${ledger.commits.length}`
+    );
+    for (const c of ledger.commits) {
+      c.refs = (c.refs || []).filter((r) => r !== "HEAD -> main");
+    }
+    ledger.commits.unshift({
+      hash,
+      shortHash,
+      date: now,
+      subject,
+      refs: ["HEAD -> main"],
+      author: "HyperCortex Serverless",
+      files: normalized,
+    });
+    writeMemLedger(dir, ledger);
+    return {
+      committed: true,
+      hash,
+      shortHash,
+      subject,
+      note: `Recorded serverless snapshot (${shortHash}).`,
+    };
+  }
+
   if (!isGitRepo(dir)) {
     return {
       committed: false,
@@ -170,11 +288,6 @@ export function commitFiles(dir, relPaths, message) {
       note: "Directory is not a Git repository; saved to disk only.",
     };
   }
-
-  const normalized = (Array.isArray(relPaths) ? relPaths : [relPaths])
-    .filter((p) => typeof p === "string" && p.trim())
-    .map((p) => p.replaceAll("\\", "/"))
-    .filter((p) => !p.startsWith("/") && !p.includes("..") && fs.existsSync(path.join(dir, p)));
 
   if (normalized.length === 0) {
     const head = getHeadCommit(dir);
@@ -221,8 +334,11 @@ export function commitFiles(dir, relPaths, message) {
 }
 
 export function getGitLog(dir, limit = 40) {
-  if (!isGitRepo(dir)) return [];
   const safeLimit = Math.max(1, Math.min(100, Number.parseInt(String(limit), 10) || 40));
+  if (!hasGitBinary()) {
+    return readMemLedger(dir).commits.slice(0, safeLimit);
+  }
+  if (!isGitRepo(dir)) return [];
   try {
     const res = runGit(dir, [
       "log",
@@ -248,6 +364,7 @@ export function getGitLog(dir, limit = 40) {
 }
 
 export function getGitTags(dir) {
+  if (!hasGitBinary()) return readMemLedger(dir).tags || [];
   if (!isGitRepo(dir)) return [];
   try {
     const res = runGit(dir, ["tag", "--sort=v:refname"]);
@@ -281,14 +398,36 @@ function parseNumstat(output) {
 }
 
 export function getGitDiff(dir, fromRef, toRef = "HEAD") {
+  const safeFrom = assertSafeRef(fromRef, "from");
+  const safeTo = assertSafeRef(toRef, "to");
+
+  if (!hasGitBinary()) {
+    const ledger = readMemLedger(dir);
+    const changedFiles = ledger.commits[0]?.files || [];
+    return {
+      from: safeFrom,
+      to: safeTo,
+      mode: "serverless-mem-ledger",
+      stats: `${changedFiles.length} file(s) updated in serverless demo ledger`,
+      filesChanged: changedFiles.length,
+      insertions: changedFiles.length,
+      deletions: 0,
+      fileStats: changedFiles.map((file) => ({ file, insertions: 1, deletions: 0 })),
+      diff:
+        changedFiles.length > 0
+          ? `--- a/${safeFrom}\n+++ b/${safeTo}\n@@ Serverless Ephemeral Ledger @@\n${changedFiles
+              .map((f) => `+ Updated ${f} (${ledger.commits[0]?.subject || "commit"})`)
+              .join("\n")}`
+          : "(Serverless ephemeral demo ledger active — run `npx hypercortex-os studio` locally for full native git diffs)",
+      truncated: false,
+    };
+  }
+
   if (!isGitRepo(dir)) {
     const err = new Error("Vault is not a Git repository");
     err.statusCode = 400;
     throw err;
   }
-
-  const safeFrom = assertSafeRef(fromRef, "from");
-  const safeTo = assertSafeRef(toRef, "to");
 
   if (!isValidGitRef(dir, safeFrom) || !isValidGitRef(dir, safeTo)) {
     const err = new Error(`Could not resolve Git refs "${safeFrom}" or "${safeTo}"`);

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "functions": {
+    "api/index.mjs": {
+      "memory": 1024,
+      "maxDuration": 30,
+      "includeFiles": "{templates/**,company/**,src/**,tests/**,bin/**,package.json}"
+    }
+  },
+  "headers": [
+    {
+      "source": "/media/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
+        { "key": "Accept-Ranges", "value": "bytes" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-HyperCortex-Mode", "value": "vercel-serverless-oss" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.mjs" },
+    { "source": "/studio", "destination": "/api/index.mjs" },
+    { "source": "/studio/", "destination": "/api/index.mjs" },
+    { "source": "/studio/(.*)", "destination": "/src/studio/public/$1" },
+    { "source": "/media/(.*)", "destination": "/media/$1" },
+    { "source": "/web/(.*)", "destination": "/web/$1" },
+    { "source": "/", "destination": "/web/index.html" },
+    { "source": "/(.*)", "destination": "/web/$1" }
+  ]
+}

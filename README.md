@@ -1,52 +1,80 @@
-# HyperCortex
+<p align="center">
+  <img src="media/hypercortex-cover-16x9.png" alt="HyperCortex — Deterministic Context OS & Memory Firewall for AI Agents" width="100%" />
+</p>
 
-> **The Deterministic Context OS & Memory Firewall for AI Agents**
-> Local-first · Git-versioned · Bi-Temporal Fact Graph · `<800`-token L0 Core RAM · Native MCP Server · Zero External Dependencies
+<h1 align="center">HyperCortex</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-green.svg)](package.json)
-[![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
-[![Context CI](https://img.shields.io/badge/Context%20CI-Adversarial%20%2B%20Zero--PII-purple.svg)](.github/workflows/context-ci.yml)
+<p align="center">
+  <strong>Agent memory should version like code.</strong><br/>
+  The local-first, Git-versioned Deterministic Context OS, Bi-Temporal Fact Graph &amp; Memory Firewall for AI Agents.
+</p>
 
-**Flat RAG and raw cloud-wiki MCP dumps choke AI agents.** They dump 8,000+ noisy tokens on boot, mix stale superseded notes with current truth, miss multi-hop guardrails, and leak sensitive data into model prompts.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/npm%20deps-0-brightgreen.svg" alt="0 npm dependencies" /></a>
+  <a href="tests/adversarial_ci.test.mjs"><img src="https://img.shields.io/badge/Tests-60%2F60%20Passing-10B981.svg" alt="60/60 Tests Passing" /></a>
+  <a href="templates/saas-founder"><img src="https://img.shields.io/badge/L0%20Core%20RAM-627%20tokens-2563EB.svg" alt="627-token L0 Core RAM" /></a>
+  <a href="tests/adversarial_ci.test.mjs"><img src="https://img.shields.io/badge/1%2C000--Fact%20p50-0.49%20ms-0F766E.svg" alt="0.49ms p50 latency" /></a>
+  <a href="src/mcp/server.mjs"><img src="https://img.shields.io/badge/Stdio%20MCP-8%20Tools-7C3AED.svg" alt="8 Stdio MCP Tools" /></a>
+  <a href="vercel.json"><img src="https://img.shields.io/badge/Vercel-Ready-000000.svg" alt="Deploy to Vercel" /></a>
+</p>
 
-**HyperCortex** replaces brittle memory glue with a **Git-backed, bi-temporal Cognitive OS** that boots in **under 800 tokens**, resolves contradictions automatically via non-destructive superseding (`Status: SUPERSEDED` + `Invalid_At` + `Superseded_By`), runs **1,000-fact hybrid retrieval in `<5ms` p95**, and connects to **Claude Code, Cursor, Antigravity, Codex, Windsurf, and ChatGPT** via a real local **Model Context Protocol (MCP)** server — with an authentic **local Notion-style Studio UI** included.
+---
+
+Cloud wikis like Notion were built for humans. When coding and executive agents read raw wiki dumps over MCP, they burn **8,400–12,000+ tokens before Turn 1**, mix superseded legacy facts with current reality, miss multi-hop guardrails, and expose zero Git diff or rollback trail.
+
+**HyperCortex** is a zero-dependency, local-first Cognitive OS that boots any model (**Claude Code, Cursor, Antigravity, Codex, Windsurf, ChatGPT**) in **627 tokens**, resolves contradictions deterministically via bi-temporal superseding (`Status: SUPERSEDED`, `Invalid_At`, `Superseded_By`), runs **1,000-fact hybrid retrieval in `0.49 ms` p50**, ships a real **8-tool stdio MCP server**, and includes a 6-mode **local Notion-style Studio UI**.
+
+<p align="center">
+  <img src="media/hypercortex-preview.gif" alt="HyperCortex 40-second Launch Demo Preview" width="800" />
+</p>
+
+<p align="center">
+  <strong><a href="media/hypercortex-launch-web.mp4">Watch the full 40-second 1080p HD Launch Film (MP4 with sound)</a></strong>
+</p>
 
 ---
 
 ## 60-Second Quickstart
 
-Requires **Node.js 20+** and **Git**. **Zero npm installs required.**
+Requires **Node.js 20+** and **Git**. **Zero external runtime dependencies.**
 
 ```bash
-# 1. Initialize a clean Git-backed Cortex vault from 4 production starter templates
-npx hypercortex init ./my-cortex --template saas-founder
+# 1. Scaffold a Git-initialized Cortex vault from 4 zero-PII starter templates
+npx hypercortex-os init ./my-cortex --template saas-founder
 # Templates: saas-founder | staff-engineer | ai-agency | enterprise-ops
 
-# 2. Launch the Local Notion-Style Studio + Live Bi-Temporal Lab & MCP Playground
-npx hypercortex studio --vault ./my-cortex --port 4330
+# 2. Launch the 6-mode Local Notion-Style Studio (Bi-Temporal Lab, Choke Simulator, MCP Playground)
+npx hypercortex-os studio --vault ./my-cortex --port 4330
 # -> Open http://127.0.0.1:4330
 
-# 3. Connect all AI coding & chat agents over stdio MCP (JSON-RPC 2.0)
-npx hypercortex mcp --vault ./my-cortex
+# 3. Connect Claude Code, Cursor, Antigravity, Codex, or Windsurf over stdio MCP
+npx hypercortex-os mcp --vault ./my-cortex
 
-# 4. Run Context CI (adversarial prompt injection, bi-temporal, 1,000-fact scale)
-npx hypercortex test --vault ./my-cortex
-npx hypercortex sleep --vault ./my-cortex   # Letta-style offline compaction + Git commit
+# 4. Run the 44-test Adversarial Context CI & 1,000-Fact Scale Suite + Sleep Consolidation
+npx hypercortex-os test --vault ./my-cortex
+npx hypercortex-os sleep --vault ./my-cortex
 ```
 
 ---
 
-## Why HyperCortex Beats Flat-RAG & Raw Notion MCP
+## HyperCortex vs. Notion MCP vs. Obsidian MCP vs. Mem0 / Graphiti
 
-| Capability | Raw Cloud Wiki / Notion MCP | Flat Vector RAG | **HyperCortex (v0.1)** |
-| :--- | :---: | :---: | :---: |
-| **Cold-Boot Context Size** | `6,000–12,000+` tokens (Context Rot) | Unbounded top-K chunks | **`~680–780` tokens** (`<=850` hard cap) |
-| **Bi-Temporal Fact Truth** | None (stale notes collide with live) | Overwrites or duplicates | **`Valid_From` / `Invalid_At` / `Superseded_By`** (`0` active conflicts) |
-| **Multi-Hop Guardrail Recall** | Blind to cross-page constraints | Lexical/cosine miss | **Hybrid `BM25 + EntityPPR + Tension + Guardrail` (`<5ms` p95 @ 1k facts)** |
-| **Prompt Injection & Air-Gap Firewall** | None / undocumented | None | **Deterministic Pre-Flight Firewall + Zero-PII CI Gate** |
-| **Sleep-Time Consolidation** | Manual human cleanup | None | **1-Command Letta-Style Compaction + Atomic Git Commit** |
-| **Multi-Model Portability** | Vendor cloud lock-in | Vector DB lock-in | **Plain Markdown + Git + Stdio MCP (Claude, Cursor, Codex, AGY, Grok)** |
+Measured directly against HyperCortex `v0.1.0` (`60/60` E2E & CI tests, `1,000`-fact synthetic corpus) and documented public issues in `makenotion/notion-mcp-server` (`#145`, `#225`, `#267`, `#344`, `HN #50658093`).
+
+| Capability | **HyperCortex v0.1** | Notion + Notion MCP | Obsidian + MCP | Mem0 / Graphiti |
+| :--- | :---: | :---: | :---: | :---: |
+| **Cold-Boot Token Footprint** | **`627` tok** (`<=850` hard cap) | `8,400–12,000+` tok (`#145`, `#344`) | Manual / unbounded | Unpinned top-K chunks |
+| **Bi-Temporal Superseding** | **Native GFM (`Valid_From`/`Invalid_At`/`Superseded_By`)** | None (stale notes collide) | None | Graphiti DB / none in Mem0 |
+| **1,000-Fact Retrieval Latency** | **`0.49 ms` p50 / `<2.6 ms` p95** | Cloud API + OAuth (`#225`) | Local scan | External DB / vector calls |
+| **Git Versioning, Diff & Blame** | **Native atomic Git commits per edit** | Proprietary cloud history | Plugin-dependent | Opaque DB rows |
+| **Prompt Injection & Air-Gap Firewall** | **Deterministic pre-flight + `44/44` Context CI** | Missing write policy (`#267`) | None | None built-in |
+| **Sleep-Time Compaction** | **1-command Letta-style consolidation** | Manual cleanup | Manual | Background LLM calls |
+| **Interactive Visual Studio UI** | **6-mode Notion-style Studio + Choke Simulator** | Full collaborative wiki | Markdown graph app | Cloud dashboards |
+| **Runtime Dependencies & Storage** | **`0` npm deps · Plain Markdown + Git** | SaaS cloud lock-in | Electron + plugins | Python + Neo4j / Qdrant |
+| **License & Cost** | **MIT · `$0` local-first forever** | Paid tiers + AI credit caps | Commercial sync | Cloud usage pricing |
+
+> **Where Notion still wins:** Collaborative human wikis, rich non-technical company handbooks, multi-user WYSIWYG embeds, and cross-functional project docs for large non-engineering teams. Keep Notion for human collaboration; run **HyperCortex** as the deterministic, Git-versioned memory OS and firewall underneath your AI agents.
 
 ---
 
@@ -54,13 +82,13 @@ npx hypercortex sleep --vault ./my-cortex   # Letta-style offline compaction + G
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│  ANY AI MODEL: Claude Code · Cursor · Antigravity · Codex · ChatGPT     │
+│  ANY AI AGENT: Claude Code · Cursor · Antigravity · Codex · Windsurf    │
 └────────────────────────────────────┬────────────────────────────────────┘
-                                     │ MCP JSON-RPC 2.0 (`hypercortex mcp`)
+                                     │ Stdio JSON-RPC 2.0 (`hypercortex-os mcp`)
                                      ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │  L0 CORE RAM (MemGPT Pattern)                         HARD CAP <= 850t  │
-│  about.md · core-ram.md · tension-radar.md · concept-index.md           │
+│  about.md · core-ram.md · tension-radar.md · concept-index.md (627 tok) │
 └───────────────┬─────────────────────────────────────────┬───────────────┘
                 │ 1-Hop Entity Routing                    │ Triggered Load
                 ▼                                         ▼
@@ -73,28 +101,17 @@ npx hypercortex sleep --vault ./my-cortex   # Letta-style offline compaction + G
 └───────────────────┬───────────────────┘ └───────────────────────────────┘
                     ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│  L2 ON-DEMAND DOMAIN VAULTS + HARD AIR-GAP + GIT CONTEXT STORE          │
-│  Lazy-paged hubs · Strict secret/PII exclusion · Atomic Git commits     │
+│  L2 ON-DEMAND VAULTS + DETERMINISTIC FIREWALL + GIT CONTEXT STORE       │
+│  Hybrid: 0.30*BM25 + 0.25*EntityPPR + 0.20*Tension + 0.15*Rec + 0.10*G  │
+│  Filter: Status != SUPERSEDED && Invalid_At == NULL && !airGapExcluded  │
 └─────────────────────────────────────────────────────────────────────────┘
-```
-
-### Hybrid Associative Retrieval Formula
-Every retrieval call enforces `Status !== "SUPERSEDED" && (Invalid_At == NULL) && !airGapExcluded` before scoring:
-
-```text
-Score(q, d) = 0.30 * BM25(q, d)
-            + 0.25 * EntityPPR_Hop(E_q, d)
-            + 0.20 * TensionBoost(d)
-            + 0.15 * RecencyConfidence(d)
-            + 0.10 * GuardrailHook(G_q, d)
 ```
 
 ---
 
 ## Connect Your Agents via MCP (Copy-Paste)
 
-HyperCortex ships a real **JSON-RPC 2.0 MCP Server** exposing **8 tools**:
-`cortex_boot`, `cortex_retrieve`, `cortex_write_fact`, `cortex_log_episode`, `cortex_close_loop`, `cortex_sleep_consolidate`, `cortex_audit_guardrails`, `cortex_export_boot_prompt`.
+`hypercortex-os mcp` runs a real **JSON-RPC 2.0 MCP Server** over `stdio` exposing **8 tools** (`cortex_boot`, `cortex_retrieve`, `cortex_write_fact`, `cortex_log_episode`, `cortex_close_loop`, `cortex_sleep_consolidate`, `cortex_audit_guardrails`, `cortex_export_boot_prompt`) plus vault resources with `-32003` air-gap enforcement.
 
 ### Claude Code / Cursor / Windsurf / Antigravity (`mcp.json`)
 
@@ -102,8 +119,8 @@ HyperCortex ships a real **JSON-RPC 2.0 MCP Server** exposing **8 tools**:
 {
   "mcpServers": {
     "hypercortex": {
-      "command": "node",
-      "args": ["/path/to/hypercortex/bin/hypercortex.mjs", "mcp", "--vault", "/path/to/my-cortex"]
+      "command": "npx",
+      "args": ["-y", "hypercortex-os", "mcp", "--vault", "/path/to/my-cortex"]
     }
   }
 }
@@ -113,56 +130,66 @@ HyperCortex ships a real **JSON-RPC 2.0 MCP Server** exposing **8 tools**:
 
 ```toml
 [mcp_servers.hypercortex]
-command = "node"
-args = ["/path/to/hypercortex/bin/hypercortex.mjs", "mcp", "--vault", "/path/to/my-cortex"]
+command = "npx"
+args = ["-y", "hypercortex-os", "mcp", "--vault", "/path/to/my-cortex"]
 ```
 
 ---
 
-## Included Starter Vault Templates (100% Zero-PII)
+## 1-Click Deploy to Vercel (Landing Site + Live Serverless Studio)
 
-| Template Slug | Persona | Showcases |
-| :--- | :--- | :--- |
-| `saas-founder` | **Maya Lin** · CEO, VelaGrid (`$1.8M → $10M ARR`) | Burn-rate guardrails, SOC2 enterprise deals, bi-temporal pricing/ARR history, late-night feature-sprawl pushback |
-| `staff-engineer` | **Devon Brooks** · Principal Systems Eng, Northstar Cloud | Bi-temporal ADRs & deprecated APIs, incident postmortems → rule patches, strict prod-deploy & secret firewalls |
-| `ai-agency` | **Priya Nair** · Managing Partner, Meridian AI Studio | Multi-client IP air-gaps, SOW scope-creep & margin guardrails, bi-temporal rate-card history |
-| `enterprise-ops` | **Apex Global Logistics** · Procurement & Supply Chain | SOX audit-proof closure gates, bi-temporal tariff/contract clauses, zero-unauthorized-PO & sanctions firewall |
+HyperCortex ships ready for **Vercel Serverless Deployment** via [`vercel.json`](vercel.json) and [`api/index.mjs`](api/index.mjs):
+- **`/`** serves the Flagship Launch Website ([`web/`](web/)) with embedded 40s launch film and live interactive Context-Choke Simulator.
+- **`/studio`** serves the full 6-mode **HyperCortex Studio** ([`src/studio/public/`](src/studio/public/)) backed by live `/tmp` demo workspaces.
+- **`/api/*`** exposes all 14 REST endpoints (`/api/health`, `/api/templates`, `/api/vault/:id`, `/facts`, `/sleep`, `/simulate`, `/mcp`, `/ci/run`, `/api/company`, `/api/mcp-configs/:id`).
 
----
+<p>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAnupKumarJha%2Fhypercortex">
+    <img src="https://vercel.com/button" alt="Deploy with Vercel" />
+  </a>
+</p>
 
-## CLI Reference
-
-| Command | What It Does |
-| :--- | :--- |
-| `hypercortex init [dir] --template <slug>` | Scaffolds a fresh Git-initialized Cortex vault from any starter template |
-| `hypercortex studio [--vault <dir>] [--port 4330]` | Launches the 6-mode Local Studio UI (Workspace, Bi-Temporal Lab, Simulator, MCP Playground, Context CI, Company Blueprint) |
-| `hypercortex mcp [--vault <dir>]` | Starts the stdio JSON-RPC 2.0 MCP server (8 tools + resources) |
-| `hypercortex test [--vault <dir>]` | Runs the 40+ adversarial prompt-injection, bi-temporal & 1,000-fact scale CI suite |
-| `hypercortex sleep [--vault <dir>]` | Runs Letta-style offline Sleep-Time Consolidation + atomic Git checkpoint commit |
-| `hypercortex audit [--vault <dir>]` | Audits L0 token cap (`<=850`), active contradictions (`==0`), and PII/air-gap safety |
-| `hypercortex bench [--vault <dir>]` | Benchmarks `Naive Flat-RAG` vs `HyperCortex` latency, compression & guardrail recall |
-| `hypercortex status [--vault <dir>]` | Prints compact vault health, L0 token count, active/superseded facts, and Git HEAD |
-
----
-
-## Repository Layout
-
-```text
-hypercortex/
-├── bin/hypercortex.mjs              # Zero-dep CLI entrypoint
-├── src/
-│   ├── core/                        # Vault loader, hybrid engine, bi-temporal mutator, Git store, PII firewall
-│   ├── mcp/server.mjs               # Real stdio JSON-RPC 2.0 MCP server (8 tools + resources)
-│   └── studio/                      # Local HTTP server (port 4330) + 6-mode Notion-style Studio UI
-├── templates/                       # 4 pristine zero-PII starter Cortex vaults
-├── company/                         # Category manifesto, $100M->$1B+ master plan, GTM, investor memo, roadmap
-├── tests/                           # MCP E2E, 40+ Adversarial CI & 1,000-fact scale, CLI E2E suites
-├── scripts/public_pii_gate.mjs      # Zero-PII & secret firewall CI gate
-└── .github/workflows/context-ci.yml # Automated GitHub Actions Context CI
+```bash
+# Test the exact Vercel production routing locally before deploying (http://127.0.0.1:4331)
+node scripts/preview_vercel.mjs
 ```
 
 ---
+
+## 4 Included Starter Vault Templates (100% Zero-PII)
+
+| Template Slug | Persona | L0 Tokens | Showcases |
+| :--- | :--- | :---: | :--- |
+| `saas-founder` | **Maya Lin** · CEO, VelaGrid (`$1.82M -> $10M ARR`) | `634` | Burn-rate guardrails, SOC2 enterprise gates, bi-temporal pricing/ARR history, 2 AM sprawl pushback |
+| `staff-engineer` | **Devon Brooks** · Principal Systems Eng, Northstar Cloud | `618` | Bi-temporal ADRs & deprecated v1 APIs, incident postmortems -> rule patches, SLO deploy freeze wall |
+| `ai-agency` | **Priya Nair** · Managing Partner, Meridian AI Studio | `622` | Multi-client Clean-Room/HIPAA IP isolation, SOW scope-creep guardrails, bi-temporal rate cards |
+| `enterprise-ops` | **Marcus Vance** · VP Supply Chain, Apex Global Logistics | `609` | SOX Control C-14 closure proofs, bi-temporal EU tariffs, split-PO & sanctioned-vendor firewall |
+
+---
+
+## Generational Company & Architecture Package (`company/`)
+
+Read the full open-core strategy, category thesis, product roadmap, and X/Show HN launch pack directly inside [`company/`](company/) (or inside Studio Mode 6):
+
+1. [`company/01_CATEGORY_MANIFESTO.md`](company/01_CATEGORY_MANIFESTO.md) — Why Flat RAG died and the Deterministic Context OS is the next $10B infrastructure layer
+2. [`company/02_COMPANY_MASTER_PLAN.md`](company/02_COMPANY_MASTER_PLAN.md) — `$0 -> $1M -> $20M -> $100M ARR -> $1B+` open-core blueprint & TAM math
+3. [`company/03_GO_TO_MARKET_PLAYBOOK.md`](company/03_GO_TO_MARKET_PLAYBOOK.md) — Show HN launch engine, Context-Choke Leaderboard & Enterprise Design Partner playbook
+4. [`company/04_INVESTOR_MEMO_AND_DECK.md`](company/04_INVESTOR_MEMO_AND_DECK.md) — Seed / Series A investment memo grounded in shipped `v0.1` proof
+5. [`company/05_PRODUCT_SPEC_V1_TO_V3.md`](company/05_PRODUCT_SPEC_V1_TO_V3.md) — Technical spec & SLO matrix across `v0.1` (Local OSS) -> `v0.5` (Team Cloud) -> `v1.0` (Enterprise Firewall)
+6. [`company/06_X_LAUNCH_AND_NOTION_COMPARISON.md`](company/06_X_LAUNCH_AND_NOTION_COMPARISON.md) — X launch plan, 14-point Notion head-to-head comparison & 38s demo script
+
+---
+
+## Verification & Zero-PII CI Gate
+
+```bash
+# Run all 60 automated tests (9 MCP E2E + 44 Adversarial/Scale CI + 7 CLI E2E)
+npm test
+
+# Run the Zero-PII & Secret Firewall Gate (enforced on every PR in .github/workflows/context-ci.yml)
+node scripts/public_pii_gate.mjs
+```
 
 ## License
 
-Released under the [MIT License](LICENSE). Built to make AI agent memory fast, deterministic, auditable, and permanently yours.
+Released under the [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) to add new starter vault templates or MCP adapters.

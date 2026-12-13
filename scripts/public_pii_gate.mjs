@@ -33,13 +33,17 @@ const SKIP_DIRS = new Set([
   "node_modules",
   ".studio-workspaces",
   ".hypercortex",
+  ".remotion",
+  ".vercel",
   "coverage",
   "__pycache__",
 ]);
 
 const SKIP_EXTS = new Set([
   ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".svg",
-  ".woff", ".woff2", ".ttf", ".pdf", ".zip", ".gz",
+  ".mp4", ".mov", ".webm", ".mkv", ".wav", ".mp3", ".aac", ".m4a",
+  ".woff", ".woff2", ".ttf", ".eot", ".otf",
+  ".pdf", ".zip", ".gz",
 ]);
 
 // Salted SHA-256 (24-hex prefix) digests guarding against accidental leakage

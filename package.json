@@ -1,5 +1,5 @@
 {
-  "name": "hypercortex",
+  "name": "hypercortex-os",
   "version": "0.1.0",
   "description": "The Deterministic Context OS & Bi-Temporal Memory Firewall for AI Agents — local-first, Git-versioned, zero-dependency, native MCP.",
   "type": "module",
@@ -7,8 +7,10 @@
   "engines": {
     "node": ">=20.0.0"
   },
+  "dependencies": {},
   "bin": {
-    "hypercortex": "./bin/hypercortex.mjs"
+    "hypercortex": "./bin/hypercortex.mjs",
+    "hypercortex-os": "./bin/hypercortex.mjs"
   },
   "exports": {
     ".": "./src/core/engine.mjs",
@@ -17,6 +19,7 @@
   },
   "scripts": {
     "studio": "node ./bin/hypercortex.mjs studio --port 4330",
+    "preview:vercel": "node ./scripts/preview_vercel.mjs",
     "mcp": "node ./bin/hypercortex.mjs mcp",
     "test": "node ./tests/mcp_e2e.test.mjs && node ./tests/adversarial_ci.test.mjs && node ./tests/cli_e2e.test.mjs",
     "test:mcp": "node ./tests/mcp_e2e.test.mjs",
